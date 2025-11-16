@@ -2,6 +2,7 @@ package com.eventlab;
 
 import com.eventlab.handler.LoginHandler;
 import com.eventlab.handler.RegisterHandler;
+import com.eventlab.handler.EventHandler;
 import com.sun.net.httpserver.HttpServer;
 
 import java.io.IOException;
@@ -16,6 +17,7 @@ public class BackendServer {
         // Enregistrer les routes
         server.createContext("/api/auth/register", new RegisterHandler());
         server.createContext("/api/auth/login", new LoginHandler());
+        server.createContext("/api/events", new  EventHandler());
 
         // Démarrer le serveur
         server.setExecutor(null); // Utilise le thread par défaut
