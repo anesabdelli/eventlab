@@ -1,0 +1,219 @@
+/* ===========================
+   ROOT & GENERAL STYLES
+   =========================== */
+
+.root {
+    -fx-background-color: #f5f7fa;
+    -fx-font-family: "Segoe UI", Arial, sans-serif;
+}
+
+/* ===========================
+   HEADER STYLES
+   =========================== */
+
+.header {
+    -fx-background-color: linear-gradient(to right, #667eea 0%, #764ba2 100%);
+    -fx-background-radius: 0 0 20 20;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 10, 0, 0, 5);
+}
+
+.title {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.subtitle {
+    -fx-text-fill: rgba(255, 255, 255, 0.9);
+}
+
+/* ===========================
+   TAB STYLES
+   =========================== */
+
+.tab-container {
+    -fx-background-color: transparent;
+}
+
+.tab-pane > .tab-header-area > .tab-header-background {
+    -fx-background-color: transparent;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab {
+    -fx-background-color: #e8eaf6;
+    -fx-background-radius: 10 10 0 0;
+    -fx-padding: 15 30 15 30;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #667eea;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab:selected {
+    -fx-background-color: white;
+    -fx-text-fill: #667eea;
+    -fx-border-color: #667eea;
+    -fx-border-width: 0 0 3 0;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab:hover {
+    -fx-background-color: #f0f1f7;
+}
+
+.tab-pane > .tab-content-area {
+    -fx-background-color: white;
+    -fx-background-radius: 0 0 15 15;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 15, 0, 0, 5);
+}
+
+/* ===========================
+   FORM STYLES
+   =========================== */
+
+.form-container {
+    -fx-background-color: white;
+    -fx-background-radius: 15;
+    -fx-padding: 30;
+}
+
+.form-title {
+    -fx-text-fill: #333;
+    -fx-font-weight: bold;
+}
+
+.field-label {
+    -fx-text-fill: #555;
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+}
+
+/* ===========================
+   INPUT FIELDS
+   =========================== */
+
+.text-field, .password-field {
+    -fx-background-color: #f8f9fa;
+    -fx-border-color: #e0e0e0;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 12 15 12 15;
+    -fx-font-size: 14px;
+    -fx-pref-width: 350;
+}
+
+.text-field:focused, .password-field:focused {
+    -fx-border-color: #667eea;
+    -fx-border-width: 2;
+    -fx-background-color: white;
+    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.3), 8, 0, 0, 0);
+}
+
+.combo-box {
+    -fx-background-color: #f8f9fa;
+    -fx-border-color: #e0e0e0;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 8 15 8 15;
+    -fx-font-size: 14px;
+    -fx-pref-width: 350;
+}
+
+.combo-box:focused {
+    -fx-border-color: #667eea;
+    -fx-border-width: 2;
+}
+
+.combo-box .list-cell {
+    -fx-background-color: white;
+    -fx-text-fill: #333;
+    -fx-padding: 8 15 8 15;
+}
+
+.combo-box .list-cell:hover {
+    -fx-background-color: #f0f1f7;
+}
+
+/* ===========================
+   BUTTONS
+   =========================== */
+
+.primary-button {
+    -fx-background-color: linear-gradient(to right, #667eea 0%, #764ba2 100%);
+    -fx-text-fill: white;
+    -fx-background-radius: 8;
+    -fx-padding: 15 40 15 40;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.4), 8, 0, 0, 3);
+}
+
+.primary-button:hover {
+    -fx-background-color: linear-gradient(to right, #5568d3 0%, #6b3f8f 100%);
+    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.6), 12, 0, 0, 4);
+    -fx-scale-y: 1.02;
+    -fx-scale-x: 1.02;
+}
+
+.primary-button:pressed {
+    -fx-background-color: linear-gradient(to right, #4d5dbd 0%, #5d3579 100%);
+    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.3), 5, 0, 0, 2);
+}
+
+/* ===========================
+   LABELS
+   =========================== */
+
+.error-label {
+    -fx-text-fill: #e74c3c;
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+    -fx-padding: 5 0 0 0;
+    -fx-wrap-text: true;
+}
+
+.info-label {
+    -fx-text-fill: #7f8c8d;
+    -fx-padding: 10 0 0 0;
+}
+
+/* ===========================
+   FOOTER
+   =========================== */
+
+.footer {
+    -fx-background-color: #f8f9fa;
+    -fx-border-color: #e0e0e0;
+    -fx-border-width: 1 0 0 0;
+}
+
+.footer-text {
+    -fx-text-fill: #95a5a6;
+}
+
+/* ===========================
+   SCROLLBAR (for future use)
+   =========================== */
+
+.scroll-bar:vertical {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar:vertical .thumb {
+    -fx-background-color: #c0c0c0;
+    -fx-background-radius: 5;
+}
+
+.scroll-bar:vertical .thumb:hover {
+    -fx-background-color: #a0a0a0;
+}
+
+.scroll-bar:vertical .track {
+    -fx-background-color: transparent;
+}
+
+/* ===========================
+   ANIMATIONS & TRANSITIONS
+   =========================== */
+
+.text-field, .password-field, .combo-box, .primary-button {
+    -fx-transition: all 0.3s ease;
+}

@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.eventlab.controller.AuthController"
+            styleClass="root">
+
+    <!-- Header -->
+    <top>
+        <VBox styleClass="header" alignment="CENTER" spacing="10">
+            <padding>
+                <Insets top="30" bottom="30" left="20" right="20"/>
+            </padding>
+            <Label text="EventLab" styleClass="title">
+                <font>
+                    <Font name="System Bold" size="36"/>
+                </font>
+            </Label>
+            <Label text="Your Event Management Platform" styleClass="subtitle">
+                <font>
+                    <Font size="14"/>
+                </font>
+            </Label>
+        </VBox>
+    </top>
+
+    <!-- Main Content -->
+    <center>
+        <TabPane fx:id="tabPane" styleClass="tab-container" tabClosingPolicy="UNAVAILABLE">
+            <padding>
+                <Insets top="20" bottom="40" left="100" right="100"/>
+            </padding>
+
+            <!-- LOGIN TAB -->
+            <Tab fx:id="loginTab" text="Login">
+                <VBox spacing="20" alignment="CENTER" styleClass="form-container">
+                    <padding>
+                        <Insets top="30" bottom="30" left="40" right="40"/>
+                    </padding>
+
+                    <Label text="Welcome Back!" styleClass="form-title">
+                        <font>
+                            <Font name="System Bold" size="24"/>
+                        </font>
+                    </Label>
+
+                    <VBox spacing="10">
+                        <Label text="Email Address" styleClass="field-label"/>
+                        <TextField fx:id="loginEmail"
+                                   promptText="Enter your email"
+                                   styleClass="text-field"/>
+                    </VBox>
+
+                    <VBox spacing="10">
+                        <Label text="Password" styleClass="field-label"/>
+                        <PasswordField fx:id="loginPassword"
+                                       promptText="Enter your password"
+                                       styleClass="text-field"/>
+                    </VBox>
+
+                    <Label fx:id="loginErrorLabel" styleClass="error-label"/>
+
+                    <Button fx:id="loginButton"
+                            text="Login"
+                            onAction="#handleLogin"
+                            styleClass="primary-button"
+                            maxWidth="Infinity">
+                        <font>
+                            <Font name="System Bold" size="14"/>
+                        </font>
+                    </Button>
+
+                    <Label text="Don't have an account? Register below."
+                           styleClass="info-label">
+                        <font>
+                            <Font size="12"/>
+                        </font>
+                    </Label>
+                </VBox>
+            </Tab>
+
+            <!-- REGISTER TAB -->
+            <Tab fx:id="registerTab" text="Register">
+                <VBox spacing="15" alignment="CENTER" styleClass="form-container">
+                    <padding>
+                        <Insets top="30" bottom="30" left="40" right="40"/>
+                    </padding>
+
+                    <Label text="Create Account" styleClass="form-title">
+                        <font>
+                            <Font name="System Bold" size="24"/>
+                        </font>
+                    </Label>
+
+                    <VBox spacing="8">
+                        <Label text="Username" styleClass="field-label"/>
+                        <TextField fx:id="registerUsername"
+                                   promptText="Enter username (3-20 characters)"
+                                   styleClass="text-field"/>
+                    </VBox>
+
+                    <VBox spacing="8">
+                        <Label text="Email Address" styleClass="field-label"/>
+                        <TextField fx:id="registerEmail"
+                                   promptText="Enter your email"
+                                   styleClass="text-field"/>
+                    </VBox>
+
+                    <VBox spacing="8">
+                        <Label text="Password" styleClass="field-label"/>
+                        <PasswordField fx:id="registerPassword"
+                                       promptText="Min 8 chars, 1 digit, 1 special char"
+                                       styleClass="text-field"/>
+                    </VBox>
+
+                    <VBox spacing="8">
+                        <Label text="Confirm Password" styleClass="field-label"/>
+                        <PasswordField fx:id="registerConfirmPassword"
+                                       promptText="Re-enter your password"
+                                       styleClass="text-field"/>
+                    </VBox>
+
+                    <VBox spacing="8">
+                        <Label text="Account Type" styleClass="field-label"/>
+                        <ComboBox fx:id="registerAccountType"
+                                  styleClass="combo-box"
+                                  maxWidth="Infinity"/>
+                    </VBox>
+
+                    <Label fx:id="registerErrorLabel" styleClass="error-label"/>
+
+                    <Button fx:id="registerButton"
+                            text="Register"
+                            onAction="#handleRegister"
+                            styleClass="primary-button"
+                            maxWidth="Infinity">
+                        <font>
+                            <Font name="System Bold" size="14"/>
+                        </font>
+                    </Button>
+
+                    <Label text="Already have an account? Login above."
+                           styleClass="info-label">
+                        <font>
+                            <Font size="12"/>
+                        </font>
+                    </Label>
+                </VBox>
+            </Tab>
+        </TabPane>
+    </center>
+
+    <!-- Footer -->
+    <bottom>
+        <HBox alignment="CENTER" styleClass="footer">
+            <padding>
+                <Insets top="20" bottom="20"/>
+            </padding>
+            <Label text="© 2024 EventLab - All Rights Reserved" styleClass="footer-text">
+                <font>
+                    <Font size="12"/>
+                </font>
+            </Label>
+        </HBox>
+    </bottom>
+</BorderPane>
