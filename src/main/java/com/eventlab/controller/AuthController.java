@@ -161,7 +161,8 @@ public class AuthController {
             if (user.getRole().equals("CLIENT")) {
                 loader = new FXMLLoader(getClass().getResource("/fxml/client-dashboard.fxml"));
             } else {
-                loader = new FXMLLoader(getClass().getResource("/fxml/organizer-dashboard.fxml"));
+                //waiting organizer dashboard
+                loader = new FXMLLoader(getClass().getResource("/fxml/event.fxml"));
             }
 
             Scene scene = new Scene(loader.load());

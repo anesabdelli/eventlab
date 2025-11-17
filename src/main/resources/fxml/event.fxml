@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.*?>
+<?import java.util.*?>
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.eventlab.controller.EventController"
+            prefHeight="450.0" prefWidth="600.0">
+
+    <children>
+        <VBox spacing="10.0" layoutX="20.0" layoutY="20.0" AnchorPane.topAnchor="10.0" AnchorPane.leftAnchor="10.0">
+
+            <!-- Title -->
+            <HBox spacing="10">
+                <Label text="Titre:" prefWidth="120"/>
+                <TextField fx:id="title" promptText="Nom de l'événement" />
+            </HBox>
+
+            <!-- Artist -->
+            <HBox spacing="10">
+                <Label text="Artiste:" prefWidth="120"/>
+                <TextField fx:id="artist" promptText="Nom de l'artiste" />
+            </HBox>
+
+            <!-- Date -->
+            <HBox spacing="10">
+                <Label text="Date:" prefWidth="120"/>
+                <DatePicker fx:id="eventDate"/>
+            </HBox>
+
+            <!-- Time -->
+            <HBox spacing="10">
+                <Label text="Heure:" prefWidth="120"/>
+                <TextField fx:id="time" promptText="HH:MM" />
+            </HBox>
+
+            <!-- Address -->
+            <HBox spacing="10">
+                <Label text="Adresse:" prefWidth="120"/>
+                <TextField fx:id="address" promptText="Adresse de l'événement" />
+            </HBox>
+
+            <!-- City -->
+            <HBox spacing="10">
+                <Label text="Ville:" prefWidth="120"/>
+                <TextField fx:id="city" promptText="Ville" />
+            </HBox>
+
+            <!-- Type -->
+            <HBox spacing="10">
+                <Label text="Type:" prefWidth="120"/>
+                <TextField fx:id="type" promptText="Concert / Théâtre / Autre" />
+            </HBox>
+
+            <!-- Description -->
+            <HBox spacing="10" alignment="TOP_LEFT">
+                <Label text="Description:" prefWidth="120"/>
+                <TextArea fx:id="description" prefRowCount="3" prefColumnCount="20" wrapText="true"/>
+            </HBox>
+
+            <!-- Error / Success Label -->
+            <Label fx:id="EventErrorLabel" textFill="red" wrapText="true"/>
+
+            <!-- Button -->
+            <Button fx:id="createEventButton" text="Créer l'événement" maxWidth="150"/>
+
+        </VBox>
+    </children>
+</AnchorPane>

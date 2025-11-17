@@ -3,6 +3,7 @@ package com.eventlab.controller;
 import com.eventlab.exception.EventException;
 import com.eventlab.model.event.Event;
 import com.eventlab.service.EventService;
+import com.eventlab.util.SessionManager;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 
@@ -30,6 +31,10 @@ public class EventController {
         this.eventService = eventService;
     }
 
+    public EventController() {
+        this.eventService = new EventService();
+    }
+
     @FXML
     public void initialize() {
         // Associer l’action du bouton
@@ -38,6 +43,20 @@ public class EventController {
 
     private void handleCreateEvent() {
         try {
+
+            SessionManager session = SessionManager.getInstance();
+
+            //session verification
+            if (!session.isLoggedIn()) {
+                EventErrorLabel.setText("You are not logged in!");
+                return;
+            }
+
+            // verify role
+            if (!session.isOrganizer()){
+                EventErrorLabel.setText("You are not an organizer, you cannot create an event!");
+                return;
+            }
 
 
             // retreive the date of  DatePicker
