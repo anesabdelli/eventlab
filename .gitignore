@@ -58,3 +58,6 @@ Thumbs.db
 .mvn/
 mvnw
 mvnw.cmd
+
+# Environment
+.env
