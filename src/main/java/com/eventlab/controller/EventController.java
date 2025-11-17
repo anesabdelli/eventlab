@@ -38,7 +38,9 @@ public class EventController {
 
     private void handleCreateEvent() {
         try {
-            // Récupérer la date du DatePicker
+
+
+            // retreive the date of  DatePicker
             LocalDate localDate = eventDate.getValue();
             if (localDate == null) {
                 EventErrorLabel.setText("La date de l'événement est obligatoire.");

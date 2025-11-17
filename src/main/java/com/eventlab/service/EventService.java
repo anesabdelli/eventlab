@@ -1,8 +1,11 @@
 package com.eventlab.service;
 
 import com.eventlab.dao.EventDAO;
+import com.eventlab.exception.AuthenticationException;
 import com.eventlab.exception.EventException;
 import com.eventlab.model.event.Event;
+import com.eventlab.util.SessionManager;
+import com.mysql.cj.protocol.x.XMessage;
 
 import java.sql.Date;
 import java.sql.SQLException;
@@ -29,30 +32,41 @@ public class EventService {
                              String type) throws EventException {
 
 
+
         if (title == null || title.isBlank()) {
-            throw new EventException("Le titre de l'événement est obligatoire.");
+            throw new EventException("Title is required");
         }
 
         if (artist == null || artist.isBlank()) {
-            throw new EventException("Le nom de l'artiste est obligatoire.");
+            throw new EventException("artist is required");
         }
 
         if (eventDate == null) {
-            throw new EventException("La date de l'événement est obligatoire.");
+            throw new EventException("date is required");
         }
 
         if (timeStr == null || timeStr.isBlank()) {
-            throw new EventException("L'heure de l'événement est obligatoire.");
+            throw new EventException("Hour is required");
         }
 
         if (address == null || address.isBlank()) {
-            throw new EventException("L'adresse est obligatoire.");
+            throw new EventException("adress is required");
         }
 
         if (city == null || city.isBlank()) {
-            throw new EventException("La ville est obligatoire.");
+            throw new EventException("city is required");
         }
 
+        SessionManager session = SessionManager.getInstance();
+
+        // verify connected user
+        if (!session.isLoggedIn()){
+            System.out.println("user not connected");
+            return null;
+        }
+
+        // wait for session interface
+        System.out.println(session);
 
         //  geocode call api
 

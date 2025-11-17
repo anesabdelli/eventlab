@@ -13,7 +13,7 @@ public class EventTest {
 
         try {
             Event event = service.createEvent(
-                    "tile event",
+                    "tile maxim",
                     "Artiste Test",
                     Date.valueOf(LocalDate.now()),
                     "20:00",
@@ -23,7 +23,7 @@ public class EventTest {
                     "Concert"
             );
 
-            System.out.println("Événement créé : " + event.getTitle());
+            System.out.println("Événement créé ");
         } catch (EventException e) {
             System.err.println("Erreur : " + e.getMessage());
         }

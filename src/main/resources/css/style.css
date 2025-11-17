@@ -213,7 +213,8 @@
 /* ===========================
    ANIMATIONS & TRANSITIONS
    =========================== */
-
+/* JavaFX ne supporte pas -fx-transition → À NE PAS UTILISER */
+/* SUPPRIMÉ */
 .text-field, .password-field, .combo-box, .primary-button {
     -fx-transition: all 0.3s ease;
 }

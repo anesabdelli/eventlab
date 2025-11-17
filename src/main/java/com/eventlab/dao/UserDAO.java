@@ -101,6 +101,7 @@ public class UserDAO {
                     // Password verification should be done in service layer
                     // Here we just return the user with stored password
                     if ("client".equalsIgnoreCase(accountType)) {
+                        System.out.println(accountType);
                         return new Client(userId, username, email, storedPassword, accountType, createdAt);
                     } else {
                         return new Organizer(userId, username, email, storedPassword, accountType, createdAt);
