@@ -11,8 +11,8 @@ import java.sql.SQLException;
 public class DBConnection {
 
     private static final String URL = "jdbc:mysql://localhost:3306/eventlab_db";
-    private static final String USER = "mehrdad";
-    private static final String PASSWORD = "465978";
+    private static final String USER = "root";
+    private static final String PASSWORD = "";
 
     /**
      * Establishes and returns a connection to the database

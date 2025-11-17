@@ -25,3 +25,5 @@ public class EventException extends Exception {
         super(message, cause);
     }
 }
+
+
