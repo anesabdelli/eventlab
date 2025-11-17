@@ -28,7 +28,17 @@ public class PaymentService {
     public Payment processPayment(long reservationId, BigDecimal amount, String cardNumber)
             throws PaymentException {
 
-        // 1. Validate card (same rules as front-end)
+        // 0. Prevent double payment
+        try {
+            Payment lastPayment = paymentDAO.findLatestByReservationId(reservationId);
+            if (lastPayment != null && lastPayment.getPaymentStatus() == PaymentStatus.completed) {
+                throw new PaymentException("This reservation is already paid.");
+            }
+        } catch (Exception e) {
+            throw new PaymentException("Error checking previous payments: " + e.getMessage());
+        }
+
+        // 1. Validate card
         if (!CardValidator.isValidAndAccepted(cardNumber)) {
             throw new PaymentException("Payment declined: invalid or blocked card");
         }
