@@ -88,7 +88,6 @@ public class AuthController {
             // Attempt login
             User user = authService.login(email, password);
 
-            showSuccess("Login successful! Welcome " + user.getUsername());
             // Login successful - navigate to appropriate dashboard
             navigateToDashboard(user);
 

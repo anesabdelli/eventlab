@@ -5,6 +5,7 @@ import com.eventlab.dao.CategoryDAO;
 import com.eventlab.exception.ValidationException;
 import com.eventlab.model.event.Event;
 import com.eventlab.model.category.TicketCategory;
+import com.eventlab.util.EventFilter;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -64,32 +65,56 @@ public class EventService {
     }
 
     /**
-     * Gets all events by organizer
+     * Updates an existing event (without categories)
      */
-    public List<Event> getEventsByOrganizer(Long organizerId) throws ValidationException {
-        if (organizerId == null) {
-            throw new ValidationException("Organizer ID is required");
+    public void updateEvent(Event event) throws ValidationException {
+        if (event.getEventId() == null) {
+            throw new ValidationException("Event ID is required for update");
         }
 
+        validateEventData(event.getTitle(), event.getArtist(), event.getEventDate(),
+                event.getEventTime(), event.getAddress(), event.getCity(), event.getType());
+
         try {
-            return eventDAO.getEventsByOrganizer(organizerId);
+            eventDAO.updateEvent(event);
+            System.out.println("✅ Event updated successfully");
         } catch (SQLException e) {
-            throw new ValidationException("Failed to retrieve events: " + e.getMessage());
+            throw new ValidationException("Failed to update event: " + e.getMessage());
         }
     }
 
     /**
-     * Gets all categories for an event
+     * Updates event with new categories
      */
-    public List<TicketCategory> getCategoriesByEvent(Long eventId) throws ValidationException {
-        if (eventId == null) {
-            throw new ValidationException("Event ID is required");
+    public void updateEventWithCategories(Event event, List<TicketCategory> categories) throws ValidationException {
+        if (event.getEventId() == null) {
+            throw new ValidationException("Event ID is required for update");
+        }
+
+        validateEventData(event.getTitle(), event.getArtist(), event.getEventDate(),
+                event.getEventTime(), event.getAddress(), event.getCity(), event.getType());
+
+        if (categories == null || categories.isEmpty()) {
+            throw new ValidationException("At least one ticket category is required");
         }
 
         try {
-            return categoryDAO.getCategoriesByEvent(eventId);
+            // Update event
+            eventDAO.updateEvent(event);
+
+            // Delete old categories
+            categoryDAO.deleteCategoriesByEvent(event.getEventId());
+
+            // Create new categories
+            for (TicketCategory category : categories) {
+                category.setEventId(event.getEventId());
+                categoryDAO.createCategory(category);
+            }
+
+            System.out.println("✅ Event and categories updated successfully");
+
         } catch (SQLException e) {
-            throw new ValidationException("Failed to retrieve categories: " + e.getMessage());
+            throw new ValidationException("Failed to update event: " + e.getMessage());
         }
     }
 
@@ -142,6 +167,36 @@ public class EventService {
             return event;
         } catch (SQLException e) {
             throw new ValidationException("Failed to retrieve event: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Gets all events by organizer
+     */
+    public List<Event> getEventsByOrganizer(Long organizerId) throws ValidationException {
+        if (organizerId == null) {
+            throw new ValidationException("Organizer ID is required");
+        }
+
+        try {
+            return eventDAO.getEventsByOrganizer(organizerId);
+        } catch (SQLException e) {
+            throw new ValidationException("Failed to retrieve events: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Gets all categories for an event
+     */
+    public List<TicketCategory> getCategoriesByEvent(Long eventId) throws ValidationException {
+        if (eventId == null) {
+            throw new ValidationException("Event ID is required");
+        }
+
+        try {
+            return categoryDAO.getCategoriesByEvent(eventId);
+        } catch (SQLException e) {
+            throw new ValidationException("Failed to retrieve categories: " + e.getMessage());
         }
     }
 
@@ -246,21 +301,76 @@ public class EventService {
     }
 
     /**
-     * Updates an existing event
+     * ✅ GENERIC FILTER METHOD
+     * Filters events using a generic EventFilter with multiple criteria
+     * This is the BEST way to filter - all criteria in one method!
      */
-    public void updateEvent(Event event) throws ValidationException {
-        if (event.getEventId() == null) {
-            throw new ValidationException("Event ID is required for update");
+    public List<Event> filterEvents(EventFilter filter) throws ValidationException {
+        if (filter == null || filter.isEmpty()) {
+            return getAllEvents();
         }
 
-        validateEventData(event.getTitle(), event.getArtist(), event.getEventDate(),
-                event.getEventTime(), event.getAddress(), event.getCity(), event.getType());
-
         try {
-            eventDAO.updateEvent(event);
-            System.out.println("✅ Event updated successfully");
+            List<Event> events = eventDAO.getAllEvents();
+
+            // Apply search keyword filter
+            if (filter.getSearchKeyword() != null && !filter.getSearchKeyword().trim().isEmpty()) {
+                String keyword = filter.getSearchKeyword().toLowerCase();
+                events = events.stream()
+                        .filter(e -> e.getTitle().toLowerCase().contains(keyword) ||
+                                e.getArtist().toLowerCase().contains(keyword) ||
+                                e.getCity().toLowerCase().contains(keyword))
+                        .toList();
+            }
+
+            // Apply city filter
+            if (filter.getCity() != null && !filter.getCity().trim().isEmpty()
+                    && !filter.getCity().equals("All Cities")) {
+                String city = filter.getCity().toLowerCase();
+                events = events.stream()
+                        .filter(e -> e.getCity().toLowerCase().equals(city))
+                        .toList();
+            }
+
+            // Apply type filter
+            if (filter.getType() != null && !filter.getType().trim().isEmpty()
+                    && !filter.getType().equals("All Types")) {
+                String type = filter.getType();
+                events = events.stream()
+                        .filter(e -> e.getType().equals(type))
+                        .toList();
+            }
+
+            // Apply price range filter (check categories)
+            if (filter.getMinPrice() != null && filter.getMaxPrice() != null) {
+                List<Event> filteredByPrice = new ArrayList<>();
+                for (Event event : events) {
+                    List<TicketCategory> categories = categoryDAO.getCategoriesByEvent(event.getEventId());
+                    boolean hasMatchingCategory = categories.stream()
+                            .anyMatch(cat -> cat.getPrice() >= filter.getMinPrice() &&
+                                    cat.getPrice() <= filter.getMaxPrice());
+                    if (hasMatchingCategory) {
+                        filteredByPrice.add(event);
+                    }
+                }
+                events = filteredByPrice;
+            }
+
+            // Apply date range filter
+            if (filter.getStartDate() != null && filter.getEndDate() != null) {
+                LocalDate start = filter.getStartDate();
+                LocalDate end = filter.getEndDate();
+                events = events.stream()
+                        .filter(e -> !e.getEventDate().isBefore(start) && !e.getEventDate().isAfter(end))
+                        .toList();
+            }
+
+            System.out.println("✅ " + filter.getSummary() + " → " + events.size() + " events found");
+
+            return events;
+
         } catch (SQLException e) {
-            throw new ValidationException("Failed to update event: " + e.getMessage());
+            throw new ValidationException("Failed to filter events: " + e.getMessage());
         }
     }
 

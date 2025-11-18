@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.eventlab.controller.EditEventController"
+            fitToWidth="true">
+
+    <VBox spacing="25" style="-fx-background-color: white; -fx-padding: 30;">
+
+        <!-- Header -->
+        <VBox spacing="10">
+            <Label text="Edit Event" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+            <Label text="Modify event details and categories" style="-fx-font-size: 14px; -fx-text-fill: #7f8c8d;"/>
+            <Separator/>
+        </VBox>
+
+        <!-- Event Information -->
+        <VBox spacing="15">
+            <Label text="Event Information" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+            <VBox spacing="5">
+                <Label text="Title *" style="-fx-font-weight: bold;"/>
+                <TextField fx:id="titleField"/>
+            </VBox>
+
+            <VBox spacing="5">
+                <Label text="Artist/Speaker *" style="-fx-font-weight: bold;"/>
+                <TextField fx:id="artistField"/>
+            </VBox>
+
+            <HBox spacing="15">
+                <VBox spacing="5" HBox.hgrow="ALWAYS">
+                    <Label text="Date *" style="-fx-font-weight: bold;"/>
+                    <DatePicker fx:id="eventDatePicker" maxWidth="Infinity"/>
+                </VBox>
+                <VBox spacing="5" HBox.hgrow="ALWAYS">
+                    <Label text="Time (HH:MM) *" style="-fx-font-weight: bold;"/>
+                    <TextField fx:id="timeField"/>
+                </VBox>
+            </HBox>
+
+            <VBox spacing="5">
+                <Label text="Type *" style="-fx-font-weight: bold;"/>
+                <ComboBox fx:id="typeComboBox" maxWidth="Infinity"/>
+            </VBox>
+        </VBox>
+
+        <!-- Location -->
+        <VBox spacing="15">
+            <Label text="Location" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+            <VBox spacing="5">
+                <Label text="Address *" style="-fx-font-weight: bold;"/>
+                <TextField fx:id="addressField"/>
+            </VBox>
+
+            <VBox spacing="5">
+                <Label text="City *" style="-fx-font-weight: bold;"/>
+                <TextField fx:id="cityField"/>
+            </VBox>
+        </VBox>
+
+        <!-- Description -->
+        <VBox spacing="15">
+            <Label text="Description" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+            <TextArea fx:id="descriptionArea" prefRowCount="4" wrapText="true"/>
+        </VBox>
+
+        <!-- Categories -->
+        <VBox spacing="15">
+            <HBox alignment="CENTER_LEFT" spacing="15">
+                <Label text="Ticket Categories" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+                <Button text="➕ Add Category"
+                        onAction="#addCategoryRow"
+                        style="-fx-background-color: #667eea; -fx-text-fill: white; -fx-padding: 8 15; -fx-cursor: hand;"/>
+            </HBox>
+
+            <VBox fx:id="categoriesContainer" spacing="15"/>
+        </VBox>
+
+        <!-- Status -->
+        <Label fx:id="statusLabel" wrapText="true"/>
+
+        <!-- Buttons -->
+        <HBox spacing="15" alignment="CENTER">
+            <Button fx:id="saveButton"
+                    text="💾 Save Changes"
+                    onAction="#handleSave"
+                    style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-padding: 12 30; -fx-font-weight: bold; -fx-cursor: hand;"/>
+
+            <Button fx:id="cancelButton"
+                    text="Cancel"
+                    onAction="#handleCancel"
+                    style="-fx-background-color: #e0e0e0; -fx-text-fill: #333; -fx-padding: 12 30; -fx-cursor: hand;"/>
+        </HBox>
+
+    </VBox>
+</ScrollPane>
