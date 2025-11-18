@@ -162,7 +162,7 @@ public class AuthController {
                 loader = new FXMLLoader(getClass().getResource("/fxml/client-dashboard.fxml"));
             } else {
                 //waiting organizer dashboard
-                loader = new FXMLLoader(getClass().getResource("/fxml/event.fxml"));
+                loader = new FXMLLoader(getClass().getResource("/fxml/organizer-dashboard.fxml"));
             }
 
             Scene scene = new Scene(loader.load());

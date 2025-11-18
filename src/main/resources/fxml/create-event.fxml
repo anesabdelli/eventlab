@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.eventlab.controller.CreateEventController"
+            fitToWidth="true">
+
+    <VBox spacing="25" style="-fx-background-color: white; -fx-padding: 40;">
+
+        <!-- Header -->
+        <VBox spacing="10">
+            <Label text="Create New Event" style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+            <Label text="Fill in the details below to create your event" style="-fx-font-size: 14px; -fx-text-fill: #7f8c8d;"/>
+            <Separator/>
+        </VBox>
+
+        <!-- Event Information -->
+        <VBox spacing="20">
+            <Label text="Event Information" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #34495e;"/>
+
+            <!-- Title -->
+            <VBox spacing="8">
+                <Label text="Event Title *" style="-fx-font-weight: bold; -fx-font-size: 13px;"/>
+                <TextField fx:id="titleField" promptText="e.g., Summer Music Festival"/>
+            </VBox>
+
+            <!-- Artist -->
+            <VBox spacing="8">
+                <Label text="Artist / Speaker *" style="-fx-font-weight: bold; -fx-font-size: 13px;"/>
+                <TextField fx:id="artistField" promptText="e.g., John Doe"/>
+            </VBox>
+
+            <!-- Date and Time -->
+            <HBox spacing="20">
+                <VBox spacing="8" HBox.hgrow="ALWAYS">
+                    <Label text="Event Date *" style="-fx-font-weight: bold; -fx-font-size: 13px;"/>
+                    <DatePicker fx:id="eventDatePicker" promptText="Select date" maxWidth="Infinity"/>
+                </VBox>
+
+                <VBox spacing="8" HBox.hgrow="ALWAYS">
+                    <Label text="Time (HH:MM) *" style="-fx-font-weight: bold; -fx-font-size: 13px;"/>
+                    <TextField fx:id="timeField" promptText="e.g., 20:00"/>
+                </VBox>
+            </HBox>
+
+            <!-- Type -->
+            <VBox spacing="8">
+                <Label text="Event Type *" style="-fx-font-weight: bold; -fx-font-size: 13px;"/>
+                <ComboBox fx:id="typeComboBox" maxWidth="Infinity"/>
+            </VBox>
+        </VBox>
+
+        <!-- Location -->
+        <VBox spacing="20">
+            <Label text="Location" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #34495e;"/>
+
+            <!-- Address -->
+            <VBox spacing="8">
+                <Label text="Address *" style="-fx-font-weight: bold; -fx-font-size: 13px;"/>
+                <TextField fx:id="addressField" promptText="e.g., 123 Main Street"/>
+            </VBox>
+
+            <!-- City -->
+            <VBox spacing="8">
+                <Label text="City *" style="-fx-font-weight: bold; -fx-font-size: 13px;"/>
+                <TextField fx:id="cityField" promptText="e.g., Paris"/>
+            </VBox>
+        </VBox>
+
+        <!-- Description -->
+        <VBox spacing="20">
+            <Label text="Additional Information" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #34495e;"/>
+
+            <VBox spacing="8">
+                <Label text="Description" style="-fx-font-weight: bold; -fx-font-size: 13px;"/>
+                <TextArea fx:id="descriptionArea"
+                          promptText="Enter event description..."
+                          prefRowCount="5"
+                          wrapText="true"/>
+            </VBox>
+        </VBox>
+
+        <!-- Ticket Categories -->
+        <VBox spacing="15">
+            <HBox alignment="CENTER_LEFT" spacing="15">
+                <Label text="Ticket Categories" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #34495e;"/>
+                <Button text="➕ Add Category"
+                        onAction="#addCategoryRow"
+                        style="-fx-background-color: #667eea; -fx-text-fill: white; -fx-padding: 8 20; -fx-cursor: hand;"/>
+            </HBox>
+
+            <VBox fx:id="categoriesContainer" spacing="15">
+                <!-- Categories will be added here dynamically -->
+            </VBox>
+        </VBox>
+
+        <!-- Status Label -->
+        <Label fx:id="statusLabel" wrapText="true"/>
+
+        <!-- Buttons -->
+        <HBox spacing="15" alignment="CENTER">
+            <Button fx:id="createButton"
+                    text="Create Event"
+                    onAction="#handleCreateEvent"
+                    style="-fx-background-color: #667eea; -fx-text-fill: white; -fx-padding: 15 40; -fx-font-size: 14px; -fx-font-weight: bold; -fx-cursor: hand;"/>
+
+            <Button fx:id="clearButton"
+                    text="Clear Form"
+                    onAction="#handleClear"
+                    style="-fx-background-color: #e0e0e0; -fx-text-fill: #333; -fx-padding: 15 40; -fx-font-size: 14px; -fx-cursor: hand;"/>
+        </HBox>
+
+        <Label text="* Required fields" style="-fx-font-size: 11px; -fx-text-fill: #7f8c8d;"/>
+    </VBox>
+</ScrollPane>

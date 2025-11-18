@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.eventlab.controller.BrowseEventsController"
+      spacing="20"
+      styleClass="content-container">
+
+    <padding>
+        <Insets top="30" bottom="30" left="40" right="40"/>
+    </padding>
+
+    <!-- Header -->
+    <VBox spacing="10">
+        <Label text="Browse Events" styleClass="page-title">
+            <font>
+                <Font name="System Bold" size="28"/>
+            </font>
+        </Label>
+        <Label text="Discover and book events" styleClass="page-subtitle">
+            <font>
+                <Font size="14"/>
+            </font>
+        </Label>
+        <Separator/>
+    </VBox>
+
+    <!-- Search and Filters -->
+    <VBox spacing="15" styleClass="filter-container">
+        <padding>
+            <Insets top="20" bottom="20" left="20" right="20"/>
+        </padding>
+
+        <!-- Search Bar -->
+        <HBox spacing="15" alignment="CENTER_LEFT">
+            <Label text="🔍" style="-fx-font-size: 20px;"/>
+            <TextField fx:id="searchField"
+                       promptText="Search by title, artist, or city..."
+                       styleClass="modern-text-field"
+                       HBox.hgrow="ALWAYS"/>
+            <Button text="Search"
+                    onAction="#handleSearch"
+                    styleClass="primary-button"/>
+        </HBox>
+
+        <!-- Filters -->
+        <GridPane hgap="15" vgap="15">
+            <!-- Row 1 -->
+            <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Label text="City" styleClass="field-label"/>
+                <ComboBox fx:id="cityFilterCombo"
+                          styleClass="modern-combo-box"
+                          maxWidth="Infinity"/>
+            </VBox>
+
+            <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Label text="Type" styleClass="field-label"/>
+                <ComboBox fx:id="typeFilterCombo"
+                          styleClass="modern-combo-box"
+                          maxWidth="Infinity"/>
+            </VBox>
+
+            <!-- Row 2 -->
+            <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                <Label text="Min Price (€)" styleClass="field-label"/>
+                <TextField fx:id="minPriceField"
+                           promptText="e.g., 0"
+                           styleClass="modern-text-field"/>
+            </VBox>
+
+            <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                <Label text="Max Price (€)" styleClass="field-label"/>
+                <TextField fx:id="maxPriceField"
+                           promptText="e.g., 100"
+                           styleClass="modern-text-field"/>
+            </VBox>
+
+            <!-- Row 3 -->
+            <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                <Label text="Start Date" styleClass="field-label"/>
+                <DatePicker fx:id="startDatePicker"
+                            styleClass="modern-date-picker"
+                            maxWidth="Infinity"/>
+            </VBox>
+
+            <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                <Label text="End Date" styleClass="field-label"/>
+                <DatePicker fx:id="endDatePicker"
+                            styleClass="modern-date-picker"
+                            maxWidth="Infinity"/>
+            </VBox>
+        </GridPane>
+
+        <!-- Filter Buttons -->
+        <HBox spacing="15" alignment="CENTER">
+            <Button text="Apply Filters"
+                    onAction="#handleFilter"
+                    styleClass="primary-button"/>
+            <Button text="Clear Filters"
+                    onAction="#handleClearFilters"
+                    styleClass="secondary-button"/>
+        </HBox>
+    </VBox>
+
+    <!-- Events Table -->
+    <TableView fx:id="eventsTable"
+               styleClass="modern-table"
+               VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="titleColumn" text="Title" prefWidth="200"/>
+            <TableColumn fx:id="artistColumn" text="Artist" prefWidth="150"/>
+            <TableColumn fx:id="dateColumn" text="Date" prefWidth="120"/>
+            <TableColumn fx:id="cityColumn" text="City" prefWidth="120"/>
+            <TableColumn fx:id="typeColumn" text="Type" prefWidth="100"/>
+            <TableColumn fx:id="priceColumn" text="Price" prefWidth="80"/>
+            <TableColumn fx:id="seatsColumn" text="Seats" prefWidth="80"/>
+        </columns>
+        <columnResizePolicy>
+            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+        </columnResizePolicy>
+    </TableView>
+
+    <!-- Action Buttons -->
+    <HBox spacing="15" alignment="CENTER">
+        <Button fx:id="viewDetailsButton"
+                text="👁️ View Details"
+                onAction="#handleViewDetails"
+                styleClass="primary-button"/>
+    </HBox>
+
+    <!-- Status Label -->
+    <Label fx:id="statusLabel" styleClass="status-label" wrapText="true"/>
+
+</VBox>

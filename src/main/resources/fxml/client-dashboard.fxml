@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.eventlab.controller.ClientDashboardController"
+            styleClass="dashboard-root">
+
+    <!-- Top Header -->
+    <top>
+        <HBox styleClass="dashboard-header" alignment="CENTER_LEFT" spacing="20">
+            <padding>
+                <Insets top="20" bottom="20" left="30" right="30"/>
+            </padding>
+
+            <Label text="EventLab" styleClass="app-title">
+                <font>
+                    <Font name="System Bold" size="24"/>
+                </font>
+            </Label>
+
+            <Label text="Client Dashboard" styleClass="dashboard-subtitle">
+                <font>
+                    <Font size="14"/>
+                </font>
+            </Label>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <Label fx:id="welcomeLabel" text="Welcome, Client!" styleClass="welcome-label">
+                <font>
+                    <Font size="16"/>
+                </font>
+            </Label>
+
+            <Button fx:id="logoutButton"
+                    text="Logout"
+                    onAction="#handleLogout"
+                    styleClass="logout-button">
+                <font>
+                    <Font size="12"/>
+                </font>
+            </Button>
+        </HBox>
+    </top>
+
+    <!-- Left Sidebar -->
+    <left>
+        <VBox styleClass="sidebar" spacing="10">
+            <padding>
+                <Insets top="30" bottom="30" left="20" right="20"/>
+            </padding>
+
+            <Label text="Navigation" styleClass="sidebar-title">
+                <font>
+                    <Font name="System Bold" size="14"/>
+                </font>
+            </Label>
+
+            <Separator/>
+
+            <Button fx:id="browseEventsButton"
+                    text="🎫 Browse Events"
+                    onAction="#handleBrowseEvents"
+                    styleClass="sidebar-button"
+                    maxWidth="Infinity">
+                <font>
+                    <Font size="14"/>
+                </font>
+            </Button>
+
+            <Button fx:id="myReservationsButton"
+                    text="📋 My Reservations"
+                    onAction="#handleMyReservations"
+                    styleClass="sidebar-button"
+                    maxWidth="Infinity">
+                <font>
+                    <Font size="14"/>
+                </font>
+            </Button>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <Separator/>
+
+            <Label text="EventLab Client" styleClass="info-label">
+                <font>
+                    <Font size="11"/>
+                </font>
+            </Label>
+        </VBox>
+    </left>
+
+    <!-- Center Content Area -->
+    <center>
+        <BorderPane fx:id="contentArea" styleClass="content-area">
+            <!-- Content will be loaded here dynamically -->
+        </BorderPane>
+    </center>
+</BorderPane>

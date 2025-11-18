@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.eventlab.controller.ManageEventsController"
+      spacing="20"
+      style="-fx-background-color: white; -fx-padding: 30 40;">
+
+    <!-- Header -->
+    <VBox spacing="10">
+        <Label text="My Events" style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+        <Label text="Manage your events and view statistics" style="-fx-font-size: 14px; -fx-text-fill: #7f8c8d;"/>
+        <Separator/>
+    </VBox>
+
+    <!-- Search Bar -->
+    <HBox spacing="15" alignment="CENTER_LEFT">
+        <TextField fx:id="searchField"
+                   promptText="Search by title, artist, or city..."
+                   HBox.hgrow="ALWAYS"
+                   style="-fx-padding: 10; -fx-border-color: #e0e0e0; -fx-border-radius: 5;"/>
+        <Button fx:id="refreshButton"
+                text="🔄 Refresh"
+                onAction="#handleRefresh"
+                style="-fx-background-color: #e0e0e0; -fx-text-fill: #333; -fx-padding: 10 20; -fx-cursor: hand;"/>
+    </HBox>
+
+    <!-- Table -->
+    <TableView fx:id="eventsTable"
+               VBox.vgrow="ALWAYS"
+               style="-fx-border-color: #e0e0e0; -fx-border-radius: 8;">
+        <columns>
+            <TableColumn fx:id="idColumn" text="ID" prefWidth="50"/>
+            <TableColumn fx:id="titleColumn" text="Title" prefWidth="200"/>
+            <TableColumn fx:id="artistColumn" text="Artist" prefWidth="150"/>
+            <TableColumn fx:id="dateColumn" text="Date" prefWidth="100"/>
+            <TableColumn fx:id="cityColumn" text="City" prefWidth="120"/>
+            <TableColumn fx:id="typeColumn" text="Type" prefWidth="100"/>
+        </columns>
+    </TableView>
+
+    <!-- Action Buttons -->
+    <HBox spacing="15" alignment="CENTER">
+        <Button fx:id="viewCategoriesButton"
+                text="👁️ View Categories"
+                onAction="#handleViewCategories"
+                style="-fx-background-color: #667eea; -fx-text-fill: white; -fx-padding: 15 30; -fx-font-weight: bold; -fx-cursor: hand;"/>
+        <Button fx:id="deleteButton"
+                text="🗑️ Delete Event"
+                onAction="#handleDelete"
+                style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-padding: 15 30; -fx-font-weight: bold; -fx-cursor: hand;"/>
+    </HBox>
+
+    <!-- Status Label -->
+    <Label fx:id="statusLabel" wrapText="true"/>
+
+</VBox>

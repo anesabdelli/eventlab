@@ -4,68 +4,269 @@ import com.eventlab.config.DBConnection;
 import com.eventlab.model.event.Event;
 
 import java.sql.*;
-import java.time.LocalTime;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * Data Access Object for event operations
- * Handles all database interactions for events
+ * Data Access Object for Event operations
  */
-
 public class EventDAO {
 
-    public static Event createEvent(String title, String artist, java.util.Date eventDate, String timeStr,
-                                    String address, String city, double latitude, double longitude,
-                                    String description, String type, int user_id) throws SQLException {
-
-        String sql = "INSERT INTO EVENT (title, artist, event_date, time, address, city, latitude, longitude, description, type, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-        // Conversion String → LocalTime → java.sql.Time
-        LocalTime localTime = LocalTime.parse(timeStr);
-        java.sql.Time sqlTime = java.sql.Time.valueOf(localTime);
+    /**
+     * Creates a new event in the database
+     */
+    public Event createEvent(Event event) throws SQLException {
+        String sql = "INSERT INTO EVENT (title, artist, event_date, time, address, city, " +
+                "latitude, longitude, description, type, user_id) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
-            // Conversion java.util.Date → java.sql.Date
-            java.sql.Date sqlDate = new java.sql.Date(eventDate.getTime());
+            stmt.setString(1, event.getTitle());
+            stmt.setString(2, event.getArtist());
+            stmt.setDate(3, Date.valueOf(event.getEventDate()));
+            stmt.setTime(4, Time.valueOf(event.getEventTime()));
+            stmt.setString(5, event.getAddress());
+            stmt.setString(6, event.getCity());
+            stmt.setDouble(7, event.getLatitude() != null ? event.getLatitude() : 0.0);
+            stmt.setDouble(8, event.getLongitude() != null ? event.getLongitude() : 0.0);
+            stmt.setString(9, event.getDescription());
+            stmt.setString(10, event.getType());
+            stmt.setLong(11, event.getUserId());
 
-            stmt.setString(1, title);
-            stmt.setString(2, artist);
-            stmt.setDate(3, sqlDate);
-            stmt.setString(4, timeStr);
-            stmt.setString(5, address);
-            stmt.setString(6, city);
-            stmt.setDouble(7, latitude);
-            stmt.setDouble(8, longitude);
-            stmt.setString(9, description);
-            stmt.setString(10, type);
-            stmt.setInt(11, user_id);
+            int affected = stmt.executeUpdate();
 
-            stmt.executeUpdate();
+            if (affected == 0) {
+                throw new SQLException("Creating event failed, no rows affected");
+            }
 
-            try (ResultSet rs = stmt.getGeneratedKeys()) {
-                if (rs.next()) {
-                    Event event = new Event();
-                    event.setEvent_id(rs.getInt(1));
-                    event.setTitle(title);
-                    event.setArtist(artist);
-                    event.setDescription(description);
-                    event.setEventDate(eventDate);
-                    event.setTime(timeStr);
-                    event.setAddress(address);
-                    event.setCity(city);
-                    event.setLatitude(latitude);
-                    event.setLongitude(longitude);
-                    event.setType(type);
-                    event.setUserId(user_id);
-
+            try (ResultSet generatedKeys = stmt.getGeneratedKeys()) {
+                if (generatedKeys.next()) {
+                    event.setEventId(generatedKeys.getLong(1));
                     return event;
+                } else {
+                    throw new SQLException("Creating event failed, no ID obtained");
+                }
+            }
+        }
+    }
+
+    /**
+     * Gets all events
+     */
+    public List<Event> getAllEvents() throws SQLException {
+        String sql = "SELECT * FROM EVENT ORDER BY event_date DESC";
+        List<Event> events = new ArrayList<>();
+
+        try (Connection conn = DBConnection.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+
+            while (rs.next()) {
+                events.add(extractEventFromResultSet(rs));
+            }
+        }
+
+        return events;
+    }
+
+    /**
+     * Gets events by organizer ID (user_id)
+     */
+    public List<Event> getEventsByOrganizer(Long organizerId) throws SQLException {
+        String sql = "SELECT * FROM EVENT WHERE user_id = ? ORDER BY event_date DESC";
+        List<Event> events = new ArrayList<>();
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setLong(1, organizerId);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    events.add(extractEventFromResultSet(rs));
+                }
+            }
+        }
+
+        return events;
+    }
+
+    /**
+     * Gets event by ID
+     */
+    public Event getEventById(Long eventId) throws SQLException {
+        String sql = "SELECT * FROM EVENT WHERE event_id = ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setLong(1, eventId);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return extractEventFromResultSet(rs);
                 }
             }
         }
 
         return null;
     }
+
+    /**
+     * Updates an existing event
+     */
+    public void updateEvent(Event event) throws SQLException {
+        String sql = "UPDATE EVENT SET title = ?, artist = ?, event_date = ?, time = ?, " +
+                "address = ?, city = ?, latitude = ?, longitude = ?, description = ?, type = ? " +
+                "WHERE event_id = ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, event.getTitle());
+            stmt.setString(2, event.getArtist());
+            stmt.setDate(3, Date.valueOf(event.getEventDate()));
+            stmt.setTime(4, Time.valueOf(event.getEventTime()));
+            stmt.setString(5, event.getAddress());
+            stmt.setString(6, event.getCity());
+            stmt.setDouble(7, event.getLatitude() != null ? event.getLatitude() : 0.0);
+            stmt.setDouble(8, event.getLongitude() != null ? event.getLongitude() : 0.0);
+            stmt.setString(9, event.getDescription());
+            stmt.setString(10, event.getType());
+            stmt.setLong(11, event.getEventId());
+
+            stmt.executeUpdate();
+        }
+    }
+
+    /**
+     * Deletes an event
+     */
+    public void deleteEvent(Long eventId) throws SQLException {
+        String sql = "DELETE FROM EVENT WHERE event_id = ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setLong(1, eventId);
+            stmt.executeUpdate();
+        }
+    }
+
+    /**
+     * Searches events by keyword
+     */
+    public List<Event> searchEvents(String keyword) throws SQLException {
+        String sql = "SELECT * FROM EVENT WHERE " +
+                "LOWER(title) LIKE ? OR " +
+                "LOWER(artist) LIKE ? OR " +
+                "LOWER(city) LIKE ? " +
+                "ORDER BY event_date DESC";
+
+        List<Event> events = new ArrayList<>();
+        String searchPattern = "%" + keyword.toLowerCase() + "%";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, searchPattern);
+            stmt.setString(2, searchPattern);
+            stmt.setString(3, searchPattern);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    events.add(extractEventFromResultSet(rs));
+                }
+            }
+        }
+
+        return events;
+    }
+
+    /**
+     * Filters events by city
+     */
+    public List<Event> filterByCity(String city) throws SQLException {
+        String sql = "SELECT * FROM EVENT WHERE LOWER(city) = ? ORDER BY event_date DESC";
+        List<Event> events = new ArrayList<>();
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, city.toLowerCase());
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    events.add(extractEventFromResultSet(rs));
+                }
+            }
+        }
+
+        return events;
+    }
+
+    /**
+     * Filters events by date range
+     */
+    public List<Event> filterByDateRange(LocalDate startDate, LocalDate endDate) throws SQLException {
+        String sql = "SELECT * FROM EVENT WHERE event_date BETWEEN ? AND ? ORDER BY event_date ASC";
+        List<Event> events = new ArrayList<>();
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setDate(1, Date.valueOf(startDate));
+            stmt.setDate(2, Date.valueOf(endDate));
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    events.add(extractEventFromResultSet(rs));
+                }
+            }
+        }
+
+        return events;
+    }
+
+    /**
+     * Gets all unique cities
+     */
+    public List<String> getAllCities() throws SQLException {
+        String sql = "SELECT DISTINCT city FROM EVENT ORDER BY city";
+        List<String> cities = new ArrayList<>();
+
+        try (Connection conn = DBConnection.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+
+            while (rs.next()) {
+                cities.add(rs.getString("city"));
+            }
+        }
+
+        return cities;
+    }
+
+    /**
+     * Extracts Event object from ResultSet
+     */
+    private Event extractEventFromResultSet(ResultSet rs) throws SQLException {
+        Event event = new Event();
+        event.setEventId(rs.getLong("event_id"));
+        event.setTitle(rs.getString("title"));
+        event.setArtist(rs.getString("artist"));
+        event.setEventDate(rs.getDate("event_date").toLocalDate());
+        event.setEventTime(rs.getTime("time").toLocalTime());
+        event.setAddress(rs.getString("address"));
+        event.setCity(rs.getString("city"));
+        event.setLatitude(rs.getDouble("latitude"));
+        event.setLongitude(rs.getDouble("longitude"));
+        event.setDescription(rs.getString("description"));
+        event.setType(rs.getString("type"));
+        event.setUserId(rs.getLong("user_id"));
+        return event;
+    }
 }
-
-
