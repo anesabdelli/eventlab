@@ -13,7 +13,9 @@ public class Booking {
     private int participants;
     private int quantity;
     private int unitPrice;
-    private User userId;
+    private long eventId;
+    private long categoryId;
+    private long userId;
 //    private Category categoryId;
 //    private Event event_id;
 
@@ -56,6 +58,14 @@ public class Booking {
     }
 
 //    Setters & Getters
+
+
+    public long getEventId() {return eventId;}
+    public void setEventId(long eventId) {this.eventId = eventId;}
+
+    public long getCategoryId() {return categoryId;}
+    public void setCategoryId(long categoryId) {this.categoryId = categoryId;}
+
     public long getBookingId() {return bookingId;}
     public void setBookingId(long bookingId) {this.bookingId = bookingId;}
 
@@ -80,6 +90,6 @@ public class Booking {
     public int getUnitPrice() {return unitPrice;}
     public void setUnitPrice(int unitPrice) {this.unitPrice = unitPrice;}
 
-    public User getUserId() {return userId;}
-    public void setUserId(User userId) {this.userId = userId;}
+    public long getUserId() {return userId;}
+    public void setUserId(long userId) {this.userId = userId;}
 }
