@@ -36,9 +36,6 @@ public class BrowseEventsController {
     @FXML private DatePicker startDatePicker;
     @FXML private DatePicker endDatePicker;
 
-    @FXML private Button searchButton;
-    @FXML private Button filterButton;
-    @FXML private Button clearFiltersButton;
     @FXML private Button viewDetailsButton;
     @FXML private Label statusLabel;
 
@@ -52,8 +49,6 @@ public class BrowseEventsController {
 
     @FXML
     public void initialize() {
-        System.out.println("🎯 BrowseEventsController initialized");
-
         setupTableColumns();
         loadAllEvents();
         loadFilters();
@@ -276,7 +271,7 @@ public class BrowseEventsController {
     }
 
     private void showError(String message) {
-        statusLabel.setText("❌ " + message);
+        statusLabel.setText(message);
         statusLabel.setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold;");
     }
 }

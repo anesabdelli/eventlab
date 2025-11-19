@@ -5,7 +5,6 @@ import com.eventlab.model.event.Event;
 import com.eventlab.model.category.TicketCategory;
 import com.eventlab.service.EventService;
 import javafx.fxml.FXML;
-import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -48,7 +47,6 @@ public class EditEventController {
 
     @FXML
     public void initialize() {
-        System.out.println("🎯 EditEventController initialized");
 
         if (typeComboBox != null) {
             typeComboBox.getItems().addAll(
@@ -265,13 +263,13 @@ public class EditEventController {
     }
 
     private void showError(String message) {
-        statusLabel.setText("❌ " + message);
+        statusLabel.setText(message);
         statusLabel.getStyleClass().clear();
         statusLabel.getStyleClass().add("status-error");
     }
 
     private void showSuccess(String message) {
-        statusLabel.setText("✅ " + message);
+        statusLabel.setText(message);
         statusLabel.getStyleClass().clear();
         statusLabel.getStyleClass().add("status-success");
     }

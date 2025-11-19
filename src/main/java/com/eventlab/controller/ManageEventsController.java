@@ -39,7 +39,6 @@ public class ManageEventsController {
     @FXML private Button viewCategoriesButton;
     @FXML private Button editButton;
     @FXML private Button deleteButton;
-    @FXML private Button refreshButton;
     @FXML private Label statusLabel;
     @FXML private TextField searchField;
 
@@ -55,8 +54,6 @@ public class ManageEventsController {
 
     @FXML
     public void initialize() {
-        System.out.println("🎯 ManageEventsController initialized");
-
         setupTableColumns();
         loadEvents();
 
@@ -118,7 +115,7 @@ public class ManageEventsController {
             statusLabel.setText(events.size() + " event(s) found");
             statusLabel.setStyle("-fx-text-fill: #555;");
 
-            System.out.println("✅ Loaded " + events.size() + " events");
+            System.out.println("Loaded " + events.size() + " events");
 
         } catch (ValidationException e) {
             showError("Failed to load events: " + e.getMessage());
@@ -258,8 +255,8 @@ public class ManageEventsController {
                 }
 
                 content.append("━━━━━━━━━━━━━━━━━━━━━\n");
-                content.append("📊 Total Seats: ").append(availableSeats).append(" / ").append(totalSeats).append("\n");
-                content.append("💰 Total Revenue: ").append(String.format("%.2f €", totalRevenue));
+                content.append(" Total Seats: ").append(availableSeats).append(" / ").append(totalSeats).append("\n");
+                content.append(" Total Revenue: ").append(String.format("%.2f €", totalRevenue));
 
                 alert.setContentText(content.toString());
             }
@@ -272,14 +269,12 @@ public class ManageEventsController {
     }
 
     private void showError(String message) {
-        statusLabel.setText("❌ " + message);
+        statusLabel.setText(message);
         statusLabel.setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold;");
     }
 
     private void showSuccess(String message) {
-        statusLabel.setText("✅ " + message);
+        statusLabel.setText(message);
         statusLabel.setStyle("-fx-text-fill: #27ae60; -fx-font-weight: bold;");
     }
-
-
 }

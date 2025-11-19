@@ -19,8 +19,6 @@ import java.io.IOException;
 public class ClientDashboardController {
 
     @FXML private Label welcomeLabel;
-    @FXML private Button browseEventsButton;
-    @FXML private Button myReservationsButton;
     @FXML private Button logoutButton;
     @FXML private BorderPane contentArea;
 

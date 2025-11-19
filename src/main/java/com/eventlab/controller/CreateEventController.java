@@ -1,12 +1,10 @@
 package com.eventlab.controller;
 
 import com.eventlab.exception.ValidationException;
-import com.eventlab.model.event.Event;
 import com.eventlab.model.category.TicketCategory;
 import com.eventlab.service.EventService;
 import com.eventlab.util.SessionManager;
 import javafx.fxml.FXML;
-import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -34,8 +32,6 @@ public class CreateEventController {
     @FXML private TextArea descriptionArea;
     @FXML private VBox categoriesContainer;
     @FXML private Label statusLabel;
-    @FXML private Button createButton;
-    @FXML private Button clearButton;
 
     private final EventService eventService;
     private final SessionManager sessionManager;
@@ -139,7 +135,7 @@ public class CreateEventController {
             categoriesContainer.getChildren().add(categoryBox);
         }
 
-        System.out.println("✅ Category row added (total: " + categoryRows.size() + ")");
+        System.out.println("Category row added (total: " + categoryRows.size() + ")");
     }
 
     /**
@@ -211,7 +207,7 @@ public class CreateEventController {
             }
 
             // Create event with categories
-            Event event = eventService.createEventWithCategories(
+            eventService.createEventWithCategories(
                     title, artist, eventDate, eventTime, address, city,
                     description, type, organizerId, categories
             );
@@ -247,12 +243,12 @@ public class CreateEventController {
     }
 
     private void showError(String message) {
-        statusLabel.setText("❌ " + message);
+        statusLabel.setText(message);
         statusLabel.setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold;");
     }
 
     private void showSuccess(String message) {
-        statusLabel.setText("✅ " + message);
+        statusLabel.setText(message);
         statusLabel.setStyle("-fx-text-fill: #27ae60; -fx-font-weight: bold;");
     }
 

@@ -19,9 +19,6 @@ import java.io.IOException;
 public class OrganizerDashboardController {
 
     @FXML private Label welcomeLabel;
-    @FXML private Button createEventButton;
-    @FXML private Button myEventsButton;
-    @FXML private Button statisticsButton;
     @FXML private Button logoutButton;
     @FXML private BorderPane contentArea;
 
@@ -35,44 +32,37 @@ public class OrganizerDashboardController {
 
     @FXML
     public void initialize() {
-        System.out.println("🎯 OrganizerDashboardController initialized");
-
         // Display welcome message
         Organizer organizer = sessionManager.getCurrentOrganizer();
         if (organizer != null) {
             welcomeLabel.setText("Welcome, " + organizer.getUsername() + "!");
-            System.out.println("✅ Organizer loaded: " + organizer.getUsername());
+            System.out.println("Organizer loaded: " + organizer.getUsername());
         } else {
             welcomeLabel.setText("Welcome, Organizer!");
-            System.out.println("⚠️ No organizer in session");
+            System.out.println("No organizer in session");
         }
 
-        // ✅ Load MANAGE EVENTS page by default (not create event)
+        // Load MANAGE EVENTS page by default (not create event)
         loadManageEventsPage();
     }
 
     @FXML
     private void handleCreateEvent() {
-        System.out.println("📝 Create Event clicked");
         loadCreateEventPage();
     }
 
     @FXML
     private void handleMyEvents() {
-        System.out.println("📅 My Events clicked");
         loadManageEventsPage();
     }
 
     @FXML
     private void handleStatistics() {
-        System.out.println("📊 Statistics clicked");
         showInfoMessage("Statistics page - Coming soon!");
     }
 
     @FXML
     private void handleLogout() {
-        System.out.println("🚪 Logout clicked");
-
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Logout");
         alert.setHeaderText("Are you sure you want to logout?");
@@ -81,7 +71,6 @@ public class OrganizerDashboardController {
         alert.showAndWait().ifPresent(response -> {
             if (response == ButtonType.OK) {
                 authService.logout();
-                System.out.println("✅ User logged out");
 
                 try {
                     Stage stage = (Stage) logoutButton.getScene().getWindow();
@@ -90,7 +79,6 @@ public class OrganizerDashboardController {
                     scene.getStylesheets().add(getClass().getResource("/css/style.css").toExternalForm());
                     stage.setScene(scene);
                     stage.setTitle("EventLab - Login");
-                    System.out.println("✅ Redirected to login");
                 } catch (IOException e) {
                     System.err.println("Failed to load login page: " + e.getMessage());
                     showError("Failed to load login page: " + e.getMessage());
@@ -104,12 +92,10 @@ public class OrganizerDashboardController {
      */
     private void loadCreateEventPage() {
         try {
-            System.out.println("📂 Loading create-event.fxml...");
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/create-event.fxml"));
             contentArea.setCenter(loader.load());
-            System.out.println("✅ Create event page loaded");
         } catch (IOException e) {
-            System.err.println("❌ Failed to load create event page: " + e.getMessage());
+            System.err.println("Failed to load create event page: " + e.getMessage());
             showError("Failed to load create event page: " + e.getMessage());
         }
     }
@@ -119,12 +105,10 @@ public class OrganizerDashboardController {
      */
     private void loadManageEventsPage() {
         try {
-            System.out.println("📂 Loading manage-events.fxml...");
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/manage-events.fxml"));
             contentArea.setCenter(loader.load());
-            System.out.println("✅ Manage events page loaded");
         } catch (IOException e) {
-            System.err.println("❌ Failed to load manage events page: " + e.getMessage());
+            System.err.println("Failed to load manage events page: " + e.getMessage());
             showError("Failed to load manage events page: " + e.getMessage());
         }
     }
