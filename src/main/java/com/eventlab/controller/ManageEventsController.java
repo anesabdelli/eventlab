@@ -68,7 +68,8 @@ public class ManageEventsController {
             displayEventsAsCards(events);
 
             statusLabel.setText(events.size() + " event(s) found");
-            statusLabel.setStyle("-fx-text-fill: #555;");
+            statusLabel.getStyleClass().removeAll("status-label-success", "status-label-error");
+            statusLabel.getStyleClass().add("info-label");
 
             System.out.println("Loaded " + events.size() + " events");
 
@@ -87,16 +88,16 @@ public class ManageEventsController {
             VBox emptyBox = new VBox(15);
             emptyBox.setAlignment(Pos.CENTER);
             emptyBox.setPadding(new Insets(60));
-            emptyBox.setStyle("-fx-background-color: #f8f9fa; -fx-background-radius: 12; -fx-border-color: #e0e0e0; -fx-border-radius: 12;");
+            emptyBox.getStyleClass().add("manage-empty-box");
 
             Label emptyIcon = new Label("📋");
-            emptyIcon.setStyle("-fx-font-size: 48px;");
+            emptyIcon.getStyleClass().add("empty-icon");
 
             Label emptyLabel = new Label("No events yet");
-            emptyLabel.setStyle("-fx-font-size: 18px; -fx-text-fill: #7f8c8d; -fx-font-weight: bold;");
+            emptyLabel.getStyleClass().add("empty-label");
 
             Label emptySubLabel = new Label("Create your first event to get started!");
-            emptySubLabel.setStyle("-fx-font-size: 14px; -fx-text-fill: #95a5a6;");
+            emptySubLabel.getStyleClass().add("empty-sublabel");
 
             emptyBox.getChildren().addAll(emptyIcon, emptyLabel, emptySubLabel);
             eventsContainer.getChildren().add(emptyBox);
@@ -116,68 +117,45 @@ public class ManageEventsController {
         VBox card = new VBox(12);
         card.setPrefWidth(340);
         card.setMinHeight(320);
-        card.setStyle(
-                "-fx-background-color: white;" +
-                        "-fx-border-color: #e0e0e0;" +
-                        "-fx-border-width: 1.5;" +
-                        "-fx-border-radius: 12;" +
-                        "-fx-background-radius: 12;" +
-                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 3);"
-        );
+        card.getStyleClass().add("manage-event-card");
         card.setPadding(new Insets(20));
-
-        // Hover effect
-        card.setOnMouseEntered(e -> card.setStyle(
-                card.getStyle() + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 15, 0, 0, 5);"
-        ));
-        card.setOnMouseExited(e -> card.setStyle(
-                card.getStyle().replace("-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 15, 0, 0, 5);",
-                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 3);")
-        ));
 
         // Header with Event ID and Type Badge
         HBox header = new HBox(10);
         header.setAlignment(Pos.CENTER_LEFT);
 
         Label idLabel = new Label("#" + event.getEventId());
-        idLabel.setStyle("-fx-text-fill: #95a5a6; -fx-font-size: 12px; -fx-font-weight: bold;");
+        idLabel.getStyleClass().add("event-id-label");
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         Label typeBadge = new Label(getEventTypeEmoji(event.getType()) + " " + event.getType());
-        typeBadge.setStyle(
-                "-fx-background-color: " + getEventTypeColor(event.getType()) + ";" +
-                        "-fx-text-fill: white;" +
-                        "-fx-padding: 4 10;" +
-                        "-fx-background-radius: 12;" +
-                        "-fx-font-size: 11px;" +
-                        "-fx-font-weight: bold;"
-        );
+        typeBadge.getStyleClass().addAll("manage-type-badge", "manage-type-badge-" + event.getType().toLowerCase());
 
         header.getChildren().addAll(idLabel, spacer, typeBadge);
 
         // Title
         Label title = new Label(event.getTitle());
         title.setFont(Font.font("System", FontWeight.BOLD, 18));
-        title.setStyle("-fx-text-fill: #2c3e50;");
+        title.getStyleClass().add("manage-event-title");
         title.setWrapText(true);
         title.setMaxWidth(300);
 
         // Artist
         Label artist = new Label("🎤 " + event.getArtist());
-        artist.setStyle("-fx-text-fill: #555; -fx-font-size: 14px;");
+        artist.getStyleClass().add("manage-event-artist");
         artist.setWrapText(true);
 
         // Date and Time
         String dateStr = event.getEventDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
         String timeStr = event.getEventTime().format(DateTimeFormatter.ofPattern("HH:mm"));
         Label dateTime = new Label("📅 " + dateStr + " • ⏰ " + timeStr);
-        dateTime.setStyle("-fx-text-fill: #7f8c8d; -fx-font-size: 13px;");
+        dateTime.getStyleClass().add("manage-event-datetime");
 
         // Location
         Label location = new Label("📍 " + event.getCity());
-        location.setStyle("-fx-text-fill: #7f8c8d; -fx-font-size: 13px;");
+        location.getStyleClass().add("manage-event-location");
 
         // Statistics Section
         try {
@@ -187,7 +165,7 @@ public class ManageEventsController {
             separator.setPadding(new Insets(8, 0, 8, 0));
 
             VBox statsBox = new VBox(8);
-            statsBox.setStyle("-fx-background-color: #f8f9fa; -fx-padding: 12; -fx-background-radius: 8;");
+            statsBox.getStyleClass().add("manage-stats-box");
 
             if (!categories.isEmpty()) {
                 // Calculate statistics
@@ -204,26 +182,26 @@ public class ManageEventsController {
 
                 // Sold tickets
                 Label soldLabel = new Label(String.format("🎫 Sold: %d / %d tickets", soldSeats, totalSeats));
-                soldLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #2c3e50; -fx-font-weight: bold;");
+                soldLabel.getStyleClass().add("manage-sold-label");
 
                 // Progress bar
                 ProgressBar progressBar = new ProgressBar();
                 progressBar.setProgress(totalSeats > 0 ? (double) soldSeats / totalSeats : 0);
                 progressBar.setPrefWidth(280);
-                progressBar.setStyle("-fx-accent: #667eea;");
+                progressBar.getStyleClass().add("manage-progress-bar");
 
                 // Revenue
                 Label revenueLabel = new Label(String.format("💰 Revenue: %.2f €", totalRevenue));
-                revenueLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #27ae60; -fx-font-weight: bold;");
+                revenueLabel.getStyleClass().add("manage-revenue-label");
 
                 // Categories count
                 Label categoriesLabel = new Label("📂 " + categories.size() + " categories");
-                categoriesLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #7f8c8d;");
+                categoriesLabel.getStyleClass().add("manage-categories-label");
 
                 statsBox.getChildren().addAll(soldLabel, progressBar, revenueLabel, categoriesLabel);
             } else {
                 Label noCatLabel = new Label("⚠️ No categories defined");
-                noCatLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #e67e22; -fx-font-style: italic;");
+                noCatLabel.getStyleClass().add("manage-no-categories-label");
                 statsBox.getChildren().add(noCatLabel);
             }
 
@@ -240,46 +218,20 @@ public class ManageEventsController {
         // View Categories Button
         Button viewCatBtn = new Button("📊");
         viewCatBtn.setTooltip(new Tooltip("View Categories"));
-        viewCatBtn.setStyle(
-                "-fx-background-color: #3498db;" +
-                        "-fx-text-fill: white;" +
-                        "-fx-padding: 8 12;" +
-                        "-fx-background-radius: 6;" +
-                        "-fx-cursor: hand;" +
-                        "-fx-font-size: 16px;"
-        );
+        viewCatBtn.getStyleClass().addAll("manage-action-button", "manage-view-categories-button");
         viewCatBtn.setOnAction(e -> showCategoriesDialog(event));
 
         // Edit Button
         Button editBtn = new Button("✏️");
         editBtn.setTooltip(new Tooltip("Edit Event"));
-        editBtn.setStyle(
-                "-fx-background-color: #667eea;" +
-                        "-fx-text-fill: white;" +
-                        "-fx-padding: 8 12;" +
-                        "-fx-background-radius: 6;" +
-                        "-fx-cursor: hand;" +
-                        "-fx-font-size: 16px;"
-        );
+        editBtn.getStyleClass().addAll("manage-action-button", "manage-edit-button");
         editBtn.setOnAction(e -> handleEditEvent(event));
 
         // Delete Button
         Button deleteBtn = new Button("🗑️");
         deleteBtn.setTooltip(new Tooltip("Delete Event"));
-        deleteBtn.setStyle(
-                "-fx-background-color: #e74c3c;" +
-                        "-fx-text-fill: white;" +
-                        "-fx-padding: 8 12;" +
-                        "-fx-background-radius: 6;" +
-                        "-fx-cursor: hand;" +
-                        "-fx-font-size: 16px;"
-        );
+        deleteBtn.getStyleClass().addAll("manage-action-button", "manage-delete-button");
         deleteBtn.setOnAction(e -> handleDelete(event));
-
-        // Button hover effects
-        setupButtonHover(viewCatBtn, "#2980b9");
-        setupButtonHover(editBtn, "#5568d3");
-        setupButtonHover(deleteBtn, "#c0392b");
 
         actionButtons.getChildren().addAll(viewCatBtn, editBtn, deleteBtn);
 
@@ -290,18 +242,6 @@ public class ManageEventsController {
         card.getChildren().addAll(bottomSpacer, actionButtons);
 
         return card;
-    }
-
-    /**
-     * Setup hover effect for buttons
-     */
-    private void setupButtonHover(Button button, String hoverColor) {
-        String originalStyle = button.getStyle();
-        button.setOnMouseEntered(e -> {
-            button.setStyle(originalStyle.replaceFirst("-fx-background-color: [^;]+;",
-                    "-fx-background-color: " + hoverColor + ";"));
-        });
-        button.setOnMouseExited(e -> button.setStyle(originalStyle));
     }
 
     /**
@@ -457,11 +397,13 @@ public class ManageEventsController {
 
     private void showError(String message) {
         statusLabel.setText(message);
-        statusLabel.setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold;");
+        statusLabel.getStyleClass().removeAll("status-label-success", "status-label-error", "info-label");
+        statusLabel.getStyleClass().add("status-label-error");
     }
 
     private void showSuccess(String message) {
         statusLabel.setText(message);
-        statusLabel.setStyle("-fx-text-fill: #27ae60; -fx-font-weight: bold;");
+        statusLabel.getStyleClass().removeAll("status-label-success", "status-label-error", "info-label");
+        statusLabel.getStyleClass().add("status-label-success");
     }
 }

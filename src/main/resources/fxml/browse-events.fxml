@@ -109,7 +109,7 @@
 
     <!-- Events Grid Container -->
     <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
-                style="-fx-background: transparent; -fx-background-color: transparent;">
+                styleClass="scroll-pane">
         <VBox fx:id="eventsContainer" spacing="15">
             <padding>
                 <Insets top="5" bottom="5" left="5" right="5"/>

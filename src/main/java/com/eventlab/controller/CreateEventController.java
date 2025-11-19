@@ -70,16 +70,16 @@ public class CreateEventController {
     @FXML
     private void addCategoryRow() {
         VBox categoryBox = new VBox(10);
-        categoryBox.setStyle("-fx-padding: 15; -fx-background-color: #f8f9fa; -fx-background-radius: 8; -fx-border-color: #e0e0e0; -fx-border-radius: 8;");
+        categoryBox.getStyleClass().add("category-box");
 
         // Header with delete button
         HBox header = new HBox(10);
-        header.setStyle("-fx-alignment: center-left;");
+        header.getStyleClass().add("category-header");
         Label categoryLabel = new Label("Category " + (categoryRows.size() + 1));
-        categoryLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+        categoryLabel.getStyleClass().add("category-label");
 
         Button deleteButton = new Button("🗑️ Delete");
-        deleteButton.setStyle("-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-cursor: hand;");
+        deleteButton.getStyleClass().add("category-delete-button");
         deleteButton.setOnAction(e -> {
             categoriesContainer.getChildren().remove(categoryBox);
             categoryRows.removeIf(row -> row.container == categoryBox);
@@ -102,7 +102,7 @@ public class CreateEventController {
 
         // Category Name
         Label nameLabel = new Label("Category Name *");
-        nameLabel.setStyle("-fx-font-weight: bold;");
+        nameLabel.getStyleClass().add("category-field-label");
         TextField nameField = new TextField();
         nameField.setPromptText("e.g., Standard, VIP");
         grid.add(nameLabel, 0, 0);
@@ -110,7 +110,7 @@ public class CreateEventController {
 
         // Price
         Label priceLabel = new Label("Price (€) *");
-        priceLabel.setStyle("-fx-font-weight: bold;");
+        priceLabel.getStyleClass().add("category-field-label");
         TextField priceField = new TextField();
         priceField.setPromptText("e.g., 50.00");
         grid.add(priceLabel, 1, 0);
@@ -118,7 +118,7 @@ public class CreateEventController {
 
         // Total Seats
         Label seatsLabel = new Label("Total Seats *");
-        seatsLabel.setStyle("-fx-font-weight: bold;");
+        seatsLabel.getStyleClass().add("category-field-label");
         TextField seatsField = new TextField();
         seatsField.setPromptText("e.g., 100");
         grid.add(seatsLabel, 0, 2);
@@ -244,12 +244,14 @@ public class CreateEventController {
 
     private void showError(String message) {
         statusLabel.setText(message);
-        statusLabel.setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold;");
+        statusLabel.getStyleClass().removeAll("status-label-success", "status-label-error");
+        statusLabel.getStyleClass().add("status-label-error");
     }
 
     private void showSuccess(String message) {
         statusLabel.setText(message);
-        statusLabel.setStyle("-fx-text-fill: #27ae60; -fx-font-weight: bold;");
+        statusLabel.getStyleClass().removeAll("status-label-success", "status-label-error");
+        statusLabel.getStyleClass().add("status-label-success");
     }
 
     private void clearStatus() {

@@ -394,3 +394,480 @@
     -fx-border-width: 2;
 }
 
+/* ===========================
+   BROWSE EVENTS PAGE STYLES
+   =========================== */
+
+/* Empty state */
+.empty-events-box {
+    -fx-background-color: #f8f9fa;
+    -fx-background-radius: 12;
+}
+
+.empty-icon {
+    -fx-font-size: 48px;
+}
+
+.empty-label {
+    -fx-font-size: 18px;
+    -fx-text-fill: #7f8c8d;
+    -fx-font-weight: bold;
+}
+
+.empty-sublabel {
+    -fx-font-size: 14px;
+    -fx-text-fill: #95a5a6;
+}
+
+/* Event card */
+.event-card {
+    -fx-background-color: white;
+    -fx-border-color: #e0e0e0;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 10, 0, 0, 2);
+    -fx-cursor: hand;
+}
+
+.event-card:hover {
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 15, 0, 0, 4);
+}
+
+/* Event type badges */
+.type-badge {
+    -fx-text-fill: white;
+    -fx-padding: 6 14;
+    -fx-background-radius: 15;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.type-badge-concert {
+    -fx-background-color: #e74c3c;
+}
+
+.type-badge-conference {
+    -fx-background-color: #3498db;
+}
+
+.type-badge-sport {
+    -fx-background-color: #f39c12;
+}
+
+.type-badge-theater {
+    -fx-background-color: #9b59b6;
+}
+
+.type-badge-festival {
+    -fx-background-color: #1abc9c;
+}
+
+.type-badge-exhibition {
+    -fx-background-color: #34495e;
+}
+
+.type-badge-workshop {
+    -fx-background-color: #16a085;
+}
+
+.type-badge-default {
+    -fx-background-color: #95a5a6;
+}
+
+/* Event card title */
+.event-title {
+    -fx-text-fill: #2c3e50;
+}
+
+/* Event card artist */
+.event-artist {
+    -fx-text-fill: #555;
+    -fx-font-size: 15px;
+}
+
+/* Event info labels */
+.event-info-label {
+    -fx-text-fill: #7f8c8d;
+    -fx-font-size: 14px;
+}
+
+/* Price display */
+.price-label-small {
+    -fx-text-fill: #7f8c8d;
+    -fx-font-size: 12px;
+}
+
+.price-value {
+    -fx-text-fill: #27ae60;
+}
+
+.price-range-label {
+    -fx-text-fill: #95a5a6;
+    -fx-font-size: 11px;
+}
+
+/* Seats availability */
+.seats-box {
+    -fx-padding: 8 12;
+    -fx-background-radius: 8;
+}
+
+.seats-box-available {
+    -fx-background-color: #d5f4e6;
+}
+
+.seats-box-limited {
+    -fx-background-color: #ffeaa7;
+}
+
+.seats-icon {
+    -fx-font-size: 16px;
+}
+
+.seats-label {
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+
+.seats-label-available {
+    -fx-text-fill: #27ae60;
+}
+
+.seats-label-limited {
+    -fx-text-fill: #e67e22;
+}
+
+/* View Details button */
+.view-details-button {
+    -fx-background-color: #667eea;
+    -fx-text-fill: white;
+    -fx-padding: 12 24;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+}
+
+.view-details-button:hover {
+    -fx-background-color: #5568d3;
+}
+
+/* Event details dialog */
+.event-details-header {
+    -fx-text-fill: white;
+}
+
+.event-details-type-badge {
+    -fx-background-color: rgba(255,255,255,0.3);
+    -fx-text-fill: white;
+    -fx-padding: 6 14;
+    -fx-background-radius: 15;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.event-details-artist {
+    -fx-text-fill: rgba(255,255,255,0.9);
+    -fx-font-size: 16px;
+}
+
+.event-details-info-icon {
+    -fx-font-size: 20px;
+}
+
+.event-details-info-label {
+    -fx-text-fill: #7f8c8d;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.event-details-info-value {
+    -fx-text-fill: #2c3e50;
+    -fx-font-size: 14px;
+}
+
+/* Description box */
+.description-box {
+    -fx-background-color: #f8f9fa;
+    -fx-padding: 20;
+    -fx-background-radius: 10;
+}
+
+.description-title {
+    -fx-text-fill: #2c3e50;
+}
+
+.description-text {
+    -fx-text-fill: #555;
+    -fx-font-size: 13px;
+    -fx-line-spacing: 2px;
+}
+
+.categories-title {
+    -fx-text-fill: #2c3e50;
+}
+
+/* Category card */
+.category-card {
+    -fx-background-color: white;
+    -fx-border-color: #e0e0e0;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+}
+
+.category-name {
+    -fx-text-fill: #2c3e50;
+}
+
+.category-seats-info {
+    -fx-text-fill: #7f8c8d;
+    -fx-font-size: 13px;
+}
+
+.category-progress-available {
+    -fx-accent: #27ae60;
+}
+
+.category-progress-limited {
+    -fx-accent: #e67e22;
+}
+
+.category-price {
+    -fx-text-fill: #27ae60;
+}
+
+.category-per-ticket {
+    -fx-text-fill: #95a5a6;
+    -fx-font-size: 11px;
+}
+
+/* Dialog close button */
+.dialog-close-button {
+    -fx-background-color: #667eea;
+    -fx-text-fill: white;
+    -fx-padding: 10 30;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.dialog-scroll-pane {
+    -fx-background: white;
+    -fx-background-color: white;
+}
+
+/* ===========================
+   CREATE EVENT PAGE STYLES
+   =========================== */
+
+/* Category container box */
+.category-box {
+    -fx-padding: 15;
+    -fx-background-color: #f8f9fa;
+    -fx-background-radius: 8;
+    -fx-border-color: #e0e0e0;
+    -fx-border-radius: 8;
+}
+
+/* Category header */
+.category-header {
+    -fx-alignment: center-left;
+}
+
+.category-label {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+/* Category delete button */
+.category-delete-button {
+    -fx-background-color: #e74c3c;
+    -fx-text-fill: white;
+    -fx-cursor: hand;
+}
+
+.category-delete-button:hover {
+    -fx-background-color: #c0392b;
+}
+
+/* Category field labels */
+.category-field-label {
+    -fx-font-weight: bold;
+}
+
+/* Status labels for create/edit forms */
+.status-label-error {
+    -fx-text-fill: #e74c3c;
+    -fx-font-weight: bold;
+}
+
+.status-label-success {
+    -fx-text-fill: #27ae60;
+    -fx-font-weight: bold;
+}
+
+/* ===========================
+   MANAGE EVENTS PAGE STYLES
+   =========================== */
+
+/* Empty state for manage events */
+.manage-empty-box {
+    -fx-background-color: #f8f9fa;
+    -fx-background-radius: 12;
+    -fx-border-color: #e0e0e0;
+    -fx-border-radius: 12;
+}
+
+/* Management event card */
+.manage-event-card {
+    -fx-background-color: white;
+    -fx-border-color: #e0e0e0;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 3);
+}
+
+.manage-event-card:hover {
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 15, 0, 0, 5);
+}
+
+/* Event card header elements */
+.event-id-label {
+    -fx-text-fill: #95a5a6;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.manage-type-badge {
+    -fx-text-fill: white;
+    -fx-padding: 4 10;
+    -fx-background-radius: 12;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.manage-type-badge-concert {
+    -fx-background-color: #e74c3c;
+}
+
+.manage-type-badge-conference {
+    -fx-background-color: #3498db;
+}
+
+.manage-type-badge-sport {
+    -fx-background-color: #f39c12;
+}
+
+.manage-type-badge-theater {
+    -fx-background-color: #9b59b6;
+}
+
+.manage-type-badge-festival {
+    -fx-background-color: #1abc9c;
+}
+
+.manage-type-badge-exhibition {
+    -fx-background-color: #34495e;
+}
+
+.manage-type-badge-workshop {
+    -fx-background-color: #16a085;
+}
+
+.manage-type-badge-default {
+    -fx-background-color: #95a5a6;
+}
+
+/* Event card title */
+.manage-event-title {
+    -fx-text-fill: #2c3e50;
+}
+
+/* Event card artist */
+.manage-event-artist {
+    -fx-text-fill: #555;
+    -fx-font-size: 14px;
+}
+
+/* Event card date/time/location */
+.manage-event-datetime {
+    -fx-text-fill: #7f8c8d;
+    -fx-font-size: 13px;
+}
+
+.manage-event-location {
+    -fx-text-fill: #7f8c8d;
+    -fx-font-size: 13px;
+}
+
+/* Statistics box */
+.manage-stats-box {
+    -fx-background-color: #f8f9fa;
+    -fx-padding: 12;
+    -fx-background-radius: 8;
+}
+
+.manage-sold-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: #2c3e50;
+    -fx-font-weight: bold;
+}
+
+.manage-progress-bar {
+    -fx-accent: #667eea;
+}
+
+.manage-revenue-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: #27ae60;
+    -fx-font-weight: bold;
+}
+
+.manage-categories-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: #7f8c8d;
+}
+
+.manage-no-categories-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: #e67e22;
+    -fx-font-style: italic;
+}
+
+/* Action buttons */
+.manage-action-button {
+    -fx-text-fill: white;
+    -fx-padding: 8 12;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+    -fx-font-size: 16px;
+}
+
+.manage-view-categories-button {
+    -fx-background-color: #3498db;
+}
+
+.manage-view-categories-button:hover {
+    -fx-background-color: #2980b9;
+}
+
+.manage-edit-button {
+    -fx-background-color: #667eea;
+}
+
+.manage-edit-button:hover {
+    -fx-background-color: #5568d3;
+}
+
+.manage-delete-button {
+    -fx-background-color: #e74c3c;
+}
+
+.manage-delete-button:hover {
+    -fx-background-color: #c0392b;
+}
+

@@ -92,16 +92,16 @@ public class BrowseEventsController {
             VBox emptyBox = new VBox(15);
             emptyBox.setAlignment(Pos.CENTER);
             emptyBox.setPadding(new Insets(60));
-            emptyBox.setStyle("-fx-background-color: #f8f9fa; -fx-background-radius: 12;");
+            emptyBox.getStyleClass().add("empty-events-box");
 
             Label emptyIcon = new Label("🎭");
-            emptyIcon.setStyle("-fx-font-size: 48px;");
+            emptyIcon.getStyleClass().add("empty-icon");
 
             Label emptyLabel = new Label("No events found");
-            emptyLabel.setStyle("-fx-font-size: 18px; -fx-text-fill: #7f8c8d; -fx-font-weight: bold;");
+            emptyLabel.getStyleClass().add("empty-label");
 
             Label emptySubLabel = new Label("Try adjusting your filters or search criteria");
-            emptySubLabel.setStyle("-fx-font-size: 14px; -fx-text-fill: #95a5a6;");
+            emptySubLabel.getStyleClass().add("empty-sublabel");
 
             emptyBox.getChildren().addAll(emptyIcon, emptyLabel, emptySubLabel);
             eventsContainer.getChildren().add(emptyBox);
@@ -121,24 +121,7 @@ public class BrowseEventsController {
         HBox card = new HBox(20);
         card.setAlignment(Pos.CENTER_LEFT);
         card.setPadding(new Insets(20));
-        card.setStyle(
-                "-fx-background-color: white;" +
-                        "-fx-border-color: #e0e0e0;" +
-                        "-fx-border-width: 1.5;" +
-                        "-fx-border-radius: 12;" +
-                        "-fx-background-radius: 12;" +
-                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 10, 0, 0, 2);" +
-                        "-fx-cursor: hand;"
-        );
-
-        // Hover effect
-        card.setOnMouseEntered(e -> card.setStyle(
-                card.getStyle() + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 15, 0, 0, 4);"
-        ));
-        card.setOnMouseExited(e -> card.setStyle(
-                card.getStyle().replace("-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 15, 0, 0, 4);",
-                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 10, 0, 0, 2);")
-        ));
+        card.getStyleClass().add("event-card");
 
         // Left section - Main info
         VBox leftSection = new VBox(10);
@@ -149,25 +132,18 @@ public class BrowseEventsController {
         headerRow.setAlignment(Pos.CENTER_LEFT);
 
         Label typeBadge = new Label(getEventTypeEmoji(event.getType()) + " " + event.getType());
-        typeBadge.setStyle(
-                "-fx-background-color: " + getEventTypeColor(event.getType()) + ";" +
-                        "-fx-text-fill: white;" +
-                        "-fx-padding: 6 14;" +
-                        "-fx-background-radius: 15;" +
-                        "-fx-font-size: 12px;" +
-                        "-fx-font-weight: bold;"
-        );
+        typeBadge.getStyleClass().addAll("type-badge", "type-badge-" + event.getType().toLowerCase());
 
         Label title = new Label(event.getTitle());
         title.setFont(Font.font("System", FontWeight.BOLD, 20));
-        title.setStyle("-fx-text-fill: #2c3e50;");
+        title.getStyleClass().add("event-title");
         title.setWrapText(true);
 
         headerRow.getChildren().addAll(typeBadge, title);
 
         // Artist
         Label artist = new Label("🎤 " + event.getArtist());
-        artist.setStyle("-fx-text-fill: #555; -fx-font-size: 15px;");
+        artist.getStyleClass().add("event-artist");
 
         // Info row (date, time, location)
         HBox infoRow = new HBox(25);
@@ -175,14 +151,14 @@ public class BrowseEventsController {
 
         String dateStr = event.getEventDate().format(DateTimeFormatter.ofPattern("dd MMM yyyy"));
         Label dateLabel = new Label("📅 " + dateStr);
-        dateLabel.setStyle("-fx-text-fill: #7f8c8d; -fx-font-size: 14px;");
+        dateLabel.getStyleClass().add("event-info-label");
 
         String timeStr = event.getEventTime().format(DateTimeFormatter.ofPattern("HH:mm"));
         Label timeLabel = new Label("⏰ " + timeStr);
-        timeLabel.setStyle("-fx-text-fill: #7f8c8d; -fx-font-size: 14px;");
+        timeLabel.getStyleClass().add("event-info-label");
 
         Label locationLabel = new Label("📍 " + event.getCity());
-        locationLabel.setStyle("-fx-text-fill: #7f8c8d; -fx-font-size: 14px;");
+        locationLabel.getStyleClass().add("event-info-label");
 
         infoRow.getChildren().addAll(dateLabel, timeLabel, locationLabel);
 
@@ -210,15 +186,15 @@ public class BrowseEventsController {
                 priceBox.setAlignment(Pos.CENTER_RIGHT);
 
                 Label priceLabel = new Label("Starting from");
-                priceLabel.setStyle("-fx-text-fill: #7f8c8d; -fx-font-size: 12px;");
+                priceLabel.getStyleClass().add("price-label-small");
 
                 Label priceValue = new Label(String.format("%.2f €", minPrice));
                 priceValue.setFont(Font.font("System", FontWeight.BOLD, 24));
-                priceValue.setStyle("-fx-text-fill: #27ae60;");
+                priceValue.getStyleClass().add("price-value");
 
                 if (minPrice != maxPrice) {
                     Label maxPriceLabel = new Label(String.format("up to %.2f €", maxPrice));
-                    maxPriceLabel.setStyle("-fx-text-fill: #95a5a6; -fx-font-size: 11px;");
+                    maxPriceLabel.getStyleClass().add("price-range-label");
                     priceBox.getChildren().addAll(priceLabel, priceValue, maxPriceLabel);
                 } else {
                     priceBox.getChildren().addAll(priceLabel, priceValue);
@@ -231,21 +207,15 @@ public class BrowseEventsController {
 
                 HBox seatsBox = new HBox(8);
                 seatsBox.setAlignment(Pos.CENTER_RIGHT);
-                seatsBox.setStyle(
-                        "-fx-background-color: " + (totalSeats > 50 ? "#d5f4e6" : "#ffeaa7") + ";" +
-                                "-fx-padding: 8 12;" +
-                                "-fx-background-radius: 8;"
-                );
+                seatsBox.getStyleClass().addAll("seats-box", 
+                        totalSeats > 50 ? "seats-box-available" : "seats-box-limited");
 
                 Label seatsIcon = new Label("🎫");
-                seatsIcon.setStyle("-fx-font-size: 16px;");
+                seatsIcon.getStyleClass().add("seats-icon");
 
                 Label seatsLabel = new Label(totalSeats + " seats left");
-                seatsLabel.setStyle(
-                        "-fx-text-fill: " + (totalSeats > 50 ? "#27ae60" : "#e67e22") + ";" +
-                                "-fx-font-weight: bold;" +
-                                "-fx-font-size: 13px;"
-                );
+                seatsLabel.getStyleClass().addAll("seats-label",
+                        totalSeats > 50 ? "seats-label-available" : "seats-label-limited");
 
                 seatsBox.getChildren().addAll(seatsIcon, seatsLabel);
 
@@ -258,24 +228,8 @@ public class BrowseEventsController {
 
         // View Details Button
         Button detailsBtn = new Button("View Details →");
-        detailsBtn.setStyle(
-                "-fx-background-color: #667eea;" +
-                        "-fx-text-fill: white;" +
-                        "-fx-padding: 12 24;" +
-                        "-fx-background-radius: 8;" +
-                        "-fx-cursor: hand;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-font-size: 14px;"
-        );
+        detailsBtn.getStyleClass().add("view-details-button");
         detailsBtn.setOnAction(e -> showModernEventDetails(event));
-
-        // Button hover effect
-        detailsBtn.setOnMouseEntered(e -> detailsBtn.setStyle(
-                detailsBtn.getStyle().replace("#667eea", "#5568d3")
-        ));
-        detailsBtn.setOnMouseExited(e -> detailsBtn.setStyle(
-                detailsBtn.getStyle().replace("#5568d3", "#667eea")
-        ));
 
         rightSection.getChildren().add(detailsBtn);
 
@@ -304,37 +258,31 @@ public class BrowseEventsController {
             // Create custom dialog content
             VBox content = new VBox(0);
             content.setPrefWidth(700);
-            content.setStyle("-fx-background-color: white;");
 
             // Header section with gradient
             VBox header = new VBox(15);
             header.setPadding(new Insets(30, 40, 30, 40));
+            // Dynamic gradient based on event type
+            String gradientColor = getEventTypeColor(event.getType());
             header.setStyle(
                     "-fx-background-color: linear-gradient(to right, " +
-                            getEventTypeColor(event.getType()) + ", " +
-                            adjustColorBrightness(getEventTypeColor(event.getType()), 1.2) + ");"
+                            gradientColor + ", " +
+                            adjustColorBrightness(gradientColor, 1.2) + ");"
             );
 
             // Type badge
             Label typeBadge = new Label(getEventTypeEmoji(event.getType()) + " " + event.getType());
-            typeBadge.setStyle(
-                    "-fx-background-color: rgba(255,255,255,0.3);" +
-                            "-fx-text-fill: white;" +
-                            "-fx-padding: 6 14;" +
-                            "-fx-background-radius: 15;" +
-                            "-fx-font-size: 12px;" +
-                            "-fx-font-weight: bold;"
-            );
+            typeBadge.getStyleClass().add("event-details-type-badge");
 
             // Title
             Label title = new Label(event.getTitle());
             title.setFont(Font.font("System", FontWeight.BOLD, 28));
-            title.setStyle("-fx-text-fill: white;");
+            title.getStyleClass().add("event-details-header");
             title.setWrapText(true);
 
             // Artist
             Label artist = new Label("with " + event.getArtist());
-            artist.setStyle("-fx-text-fill: rgba(255,255,255,0.9); -fx-font-size: 16px;");
+            artist.getStyleClass().add("event-details-artist");
 
             header.getChildren().addAll(typeBadge, title, artist);
 
@@ -366,19 +314,15 @@ public class BrowseEventsController {
             // Description if available
             if (event.getDescription() != null && !event.getDescription().isEmpty()) {
                 VBox descBox = new VBox(10);
-                descBox.setStyle(
-                        "-fx-background-color: #f8f9fa;" +
-                                "-fx-padding: 20;" +
-                                "-fx-background-radius: 10;"
-                );
+                descBox.getStyleClass().add("description-box");
 
                 Label descTitle = new Label("📝 About this event");
                 descTitle.setFont(Font.font("System", FontWeight.BOLD, 14));
-                descTitle.setStyle("-fx-text-fill: #2c3e50;");
+                descTitle.getStyleClass().add("description-title");
 
                 Label descText = new Label(event.getDescription());
                 descText.setWrapText(true);
-                descText.setStyle("-fx-text-fill: #555; -fx-font-size: 13px; -fx-line-spacing: 2px;");
+                descText.getStyleClass().add("description-text");
 
                 descBox.getChildren().addAll(descTitle, descText);
                 body.getChildren().add(descBox);
@@ -390,7 +334,7 @@ public class BrowseEventsController {
 
                 Label catTitle = new Label("🎫 Available Tickets");
                 catTitle.setFont(Font.font("System", FontWeight.BOLD, 18));
-                catTitle.setStyle("-fx-text-fill: #2c3e50;");
+                catTitle.getStyleClass().add("categories-title");
 
                 categoriesBox.getChildren().add(catTitle);
 
@@ -406,22 +350,14 @@ public class BrowseEventsController {
 
             ScrollPane scrollPane = new ScrollPane(content);
             scrollPane.setFitToWidth(true);
-            scrollPane.setStyle("-fx-background: white; -fx-background-color: white;");
+            scrollPane.getStyleClass().add("dialog-scroll-pane");
 
             dialog.getDialogPane().setContent(scrollPane);
             dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
 
             // Style the close button
             Button closeButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.CLOSE);
-            closeButton.setStyle(
-                    "-fx-background-color: #667eea;" +
-                            "-fx-text-fill: white;" +
-                            "-fx-padding: 10 30;" +
-                            "-fx-font-size: 14px;" +
-                            "-fx-font-weight: bold;" +
-                            "-fx-background-radius: 8;" +
-                            "-fx-cursor: hand;"
-            );
+            closeButton.getStyleClass().add("dialog-close-button");
 
             dialog.showAndWait();
 
@@ -437,13 +373,7 @@ public class BrowseEventsController {
         HBox card = new HBox(20);
         card.setAlignment(Pos.CENTER_LEFT);
         card.setPadding(new Insets(18, 20, 18, 20));
-        card.setStyle(
-                "-fx-background-color: white;" +
-                        "-fx-border-color: #e0e0e0;" +
-                        "-fx-border-width: 1.5;" +
-                        "-fx-border-radius: 10;" +
-                        "-fx-background-radius: 10;"
-        );
+        card.getStyleClass().add("category-card");
 
         // Left - Category info
         VBox leftBox = new VBox(6);
@@ -451,7 +381,7 @@ public class BrowseEventsController {
 
         Label catName = new Label(cat.getTitle());
         catName.setFont(Font.font("System", FontWeight.BOLD, 16));
-        catName.setStyle("-fx-text-fill: #2c3e50;");
+        catName.getStyleClass().add("category-name");
 
         int soldSeats = cat.getTotalSeats() - cat.getAvailableSeats();
         double occupancy = cat.getTotalSeats() > 0 ?
@@ -460,14 +390,14 @@ public class BrowseEventsController {
         Label seatsInfo = new Label(
                 String.format("%d / %d seats available", cat.getAvailableSeats(), cat.getTotalSeats())
         );
-        seatsInfo.setStyle("-fx-text-fill: #7f8c8d; -fx-font-size: 13px;");
+        seatsInfo.getStyleClass().add("category-seats-info");
 
         // Progress bar
         ProgressBar progressBar = new ProgressBar(occupancy / 100.0);
         progressBar.setPrefWidth(200);
         progressBar.setPrefHeight(6);
-        progressBar.setStyle(
-                "-fx-accent: " + (cat.getAvailableSeats() > 20 ? "#27ae60" : "#e67e22") + ";"
+        progressBar.getStyleClass().add(
+                cat.getAvailableSeats() > 20 ? "category-progress-available" : "category-progress-limited"
         );
 
         leftBox.getChildren().addAll(catName, seatsInfo, progressBar);
@@ -478,10 +408,10 @@ public class BrowseEventsController {
 
         Label priceLabel = new Label(String.format("%.2f €", cat.getPrice()));
         priceLabel.setFont(Font.font("System", FontWeight.BOLD, 22));
-        priceLabel.setStyle("-fx-text-fill: #27ae60;");
+        priceLabel.getStyleClass().add("category-price");
 
         Label perTicket = new Label("per ticket");
-        perTicket.setStyle("-fx-text-fill: #95a5a6; -fx-font-size: 11px;");
+        perTicket.getStyleClass().add("category-per-ticket");
 
         rightBox.getChildren().addAll(priceLabel, perTicket);
 
@@ -498,15 +428,15 @@ public class BrowseEventsController {
         iconBox.setAlignment(Pos.CENTER_LEFT);
         iconBox.setPrefWidth(40);
         Label iconLabel = new Label(icon);
-        iconLabel.setStyle("-fx-font-size: 20px;");
+        iconLabel.getStyleClass().add("event-details-info-icon");
         iconBox.getChildren().add(iconLabel);
 
         Label labelText = new Label(label);
-        labelText.setStyle("-fx-text-fill: #7f8c8d; -fx-font-size: 13px; -fx-font-weight: bold;");
+        labelText.getStyleClass().add("event-details-info-label");
         labelText.setPrefWidth(80);
 
         Label valueText = new Label(value);
-        valueText.setStyle("-fx-text-fill: #2c3e50; -fx-font-size: 14px;");
+        valueText.getStyleClass().add("event-details-info-value");
         valueText.setWrapText(true);
 
         grid.add(iconBox, 0, row);

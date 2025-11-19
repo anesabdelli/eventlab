@@ -9,12 +9,24 @@
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.eventlab.controller.ManageEventsController"
       spacing="20"
-      style="-fx-background-color: white; -fx-padding: 30 40;">
+      styleClass="content-container">
+
+    <padding>
+        <Insets top="30" bottom="30" left="40" right="40"/>
+    </padding>
 
     <!-- Header -->
     <VBox spacing="10">
-        <Label text="My Events" style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
-        <Label text="Manage your events and view statistics" style="-fx-font-size: 14px; -fx-text-fill: #7f8c8d;"/>
+        <Label text="My Events" styleClass="page-title">
+            <font>
+                <Font name="System Bold" size="28"/>
+            </font>
+        </Label>
+        <Label text="Manage your events and view statistics" styleClass="page-subtitle">
+            <font>
+                <Font size="14"/>
+            </font>
+        </Label>
         <Separator/>
     </VBox>
 
@@ -23,16 +35,16 @@
         <TextField fx:id="searchField"
                    promptText="Search by title, artist, or city..."
                    HBox.hgrow="ALWAYS"
-                   style="-fx-padding: 10; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-background-radius: 5;"/>
+                   styleClass="modern-text-field"/>
 
         <Button text="🔄 Refresh"
                 onAction="#handleRefresh"
-                style="-fx-background-color: #e0e0e0; -fx-text-fill: #333; -fx-padding: 10 20; -fx-cursor: hand; -fx-background-radius: 5;"/>
+                styleClass="secondary-button"/>
     </HBox>
 
     <!-- Events Grid Container -->
     <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
-                style="-fx-background: transparent; -fx-background-color: transparent;">
+                styleClass="scroll-pane">
         <VBox spacing="10">
             <FlowPane fx:id="eventsContainer"
                       hgap="20"
@@ -47,6 +59,6 @@
     </ScrollPane>
 
     <!-- Status Label -->
-    <Label fx:id="statusLabel" wrapText="true" style="-fx-font-size: 14px;"/>
+    <Label fx:id="statusLabel" wrapText="true" styleClass="status-label"/>
 
 </VBox>
