@@ -39,7 +39,7 @@ public class DBConnection {
      */
     private static String getRequiredEnv(String key) {
         String value = dotenv.get(key);
-        if (value == null || value.trim().isEmpty()) {
+        if (value == null) {
             throw new RuntimeException("Missing required environment variable: " + key);
         }
         return value;
