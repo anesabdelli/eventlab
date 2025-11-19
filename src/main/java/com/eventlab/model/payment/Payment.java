@@ -12,7 +12,7 @@ public class Payment {
     private long reservationId;
     private BigDecimal amount;
     private LocalDateTime paymentDate;
-    private PaymentStatus paymentStatus = PaymentStatus.pending;
+    private PaymentStatus paymentStatus = PaymentStatus.Pending;
 
     public Payment() {}
 
