@@ -31,7 +31,7 @@ public class Booking {
         this.quantity = quantity;
         this.unitPrice = unitPrice;
     }
-//    Constructor without bookingId & cancelledDate
+    //    Constructor without bookingId & cancelledDate
     public Booking(LocalDateTime bookingDate, float totalAmount, Status status,
                    int participants, int quantity, int unitPrice) {
         this.bookingDate = bookingDate;
@@ -42,35 +42,27 @@ public class Booking {
         this.unitPrice = unitPrice;
     }
 
-    public void calculateTotalAmount() {
-        this.totalAmount = (float) (this.quantity * this.unitPrice);
-    }
+        public void calculateTotalAmount() {
+            this.totalAmount = (float) this.quantity * this.unitPrice;
+        }
 
-    public void confirmStatus() {
-        this.status = Status.CONFIRMED;
-    }
+        public void confirmStatus() {
+            this.status = Status.CONFIRMED;
+        }
 
-    public void cancelStatus() {
-        this.status = Status.CANCELLED;
-        this.cancelledDate = LocalDateTime.now();
-    }
+        public void cancelStatus() {
+            this.status = Status.CANCELLED;
+            this.cancelledDate = LocalDateTime.now();
+        }
 
-//    Setters & Getters
-
-
-    public long getEventId() {return eventId;}
-    public void setEventId(Long eventId) {this.eventId = eventId;}
-
-    public long getCategoryId() {return categoryId;}
-    public void setCategoryId(Long categoryId) {this.categoryId = categoryId;}
-
-    public long getBookingId() {return bookingId;}
+    //    Setters & Getters
+    public Long getBookingId() {return bookingId;}
     public void setBookingId(Long bookingId) {this.bookingId = bookingId;}
 
     public LocalDateTime getBookingDate() {return bookingDate;}
     public void setBookingDate(LocalDateTime bookingDate) {this.bookingDate = bookingDate;}
 
-    public float getTotalAmount() {return totalAmount;}
+    public Float getTotalAmount() {return totalAmount;}
     public void setTotalAmount(Float totalAmount) {this.totalAmount = totalAmount;}
 
     public Status getStatus() {return status;}
@@ -79,15 +71,21 @@ public class Booking {
     public LocalDateTime getCancelledDate() {return cancelledDate;}
     public void setCancelledDate(LocalDateTime cancelledDate) {this.cancelledDate = cancelledDate;}
 
-    public int getParticipants() {return participants;}
+    public Integer getParticipants() {return participants;}
     public void setParticipants(Integer participants) {this.participants = participants;}
 
-    public int getQuantity() {return quantity;}
+    public Integer getQuantity() {return quantity;}
     public void setQuantity(Integer quantity) {this.quantity = quantity;}
 
-    public int getUnitPrice() {return unitPrice;}
+    public Integer getUnitPrice() {return unitPrice;}
     public void setUnitPrice(Integer unitPrice) {this.unitPrice = unitPrice;}
 
-    public long getUserId() {return userId;}
+    public Long getEventId() {return eventId;}
+    public void setEventId(Long eventId) {this.eventId = eventId;}
+
+    public Long getCategoryId() {return categoryId;}
+    public void setCategoryId(Long categoryId) {this.categoryId = categoryId;}
+
+    public Long getUserId() {return userId;}
     public void setUserId(Long userId) {this.userId = userId;}
 }

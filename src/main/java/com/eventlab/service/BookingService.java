@@ -3,6 +3,7 @@ package com.eventlab.service;
 import com.eventlab.dao.BookingDAO;
 import com.eventlab.model.booking.Booking;
 import com.eventlab.model.booking.Status;
+import com.eventlab.model.category.TicketCategory;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -15,12 +16,22 @@ public class BookingService {
         this.bookingDAO = new BookingDAO();
     }
 
-    public Booking createBooking(long userId, long eventId, long categoryId,
-                                 int participants, int quantity, int unitPrice) throws Exception {
+    public Booking createBooking(long userId,
+                                 long eventId,
+                                 TicketCategory category,
+                                 int participants,
+                                 int quantity) throws Exception {
 
         if (participants <= 0) throw new Exception("Participants doit être > 0");
         if (quantity <= 0) throw new Exception("Quantité doit être > 0");
-        if (unitPrice <= 0) throw new Exception("Unit price doit être > 0");
+        if (category == null || category.getCategoryId() == null) {
+            throw new Exception("La catégorie de ticket est obligatoire");
+        }
+        if (category.getPrice() == null || category.getPrice() <= 0) {
+            throw new Exception("Le prix de la catégorie doit être > 0");
+        }
+
+        int unitPrice = category.getPrice().intValue();
 
         Booking booking = new Booking(
                 LocalDateTime.now(),
@@ -31,10 +42,11 @@ public class BookingService {
                 unitPrice
         );
 
-        booking.calculateTotalAmount();
         booking.setUserId(userId);
         booking.setEventId(eventId);
-        booking.setCategoryId(categoryId);
+        booking.setCategoryId(category.getCategoryId());
+
+        booking.calculateTotalAmount();
 
         return bookingDAO.createBooking(booking);
     }
@@ -45,5 +57,9 @@ public class BookingService {
 
     public List<Booking> getBookingsByUser(long userId) throws Exception {
         return bookingDAO.findBookingsByUser(userId);
+    }
+
+    public boolean confirmBooking(long bookingId) throws Exception {
+        return bookingDAO.confirmBooking(bookingId);
     }
 }
