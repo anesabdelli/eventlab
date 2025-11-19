@@ -76,7 +76,7 @@ public class ClientDashboardController {
                     stage.setScene(scene);
                     stage.setTitle("EventLab - Login");
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    System.err.println("Failed to load login page: " + e.getMessage());
                     showError("Failed to load login page");
                 }
             }
@@ -88,7 +88,7 @@ public class ClientDashboardController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/browse-events.fxml"));
             contentArea.setCenter(loader.load());
         } catch (IOException e) {
-            e.printStackTrace();
+            System.err.println("Failed to load browse events page: " + e.getMessage());
             showError("Failed to load browse events page");
         }
     }

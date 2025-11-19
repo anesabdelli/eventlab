@@ -92,7 +92,7 @@ public class OrganizerDashboardController {
                     stage.setTitle("EventLab - Login");
                     System.out.println("✅ Redirected to login");
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    System.err.println("Failed to load login page: " + e.getMessage());
                     showError("Failed to load login page: " + e.getMessage());
                 }
             }
@@ -109,7 +109,6 @@ public class OrganizerDashboardController {
             contentArea.setCenter(loader.load());
             System.out.println("✅ Create event page loaded");
         } catch (IOException e) {
-            e.printStackTrace();
             System.err.println("❌ Failed to load create event page: " + e.getMessage());
             showError("Failed to load create event page: " + e.getMessage());
         }
@@ -125,7 +124,6 @@ public class OrganizerDashboardController {
             contentArea.setCenter(loader.load());
             System.out.println("✅ Manage events page loaded");
         } catch (IOException e) {
-            e.printStackTrace();
             System.err.println("❌ Failed to load manage events page: " + e.getMessage());
             showError("Failed to load manage events page: " + e.getMessage());
         }

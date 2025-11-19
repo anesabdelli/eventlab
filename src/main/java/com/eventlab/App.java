@@ -44,8 +44,7 @@ public class App extends Application {
             System.out.println("EventLab Application Started");
 
         } catch (IOException e) {
-            System.err.println("Failed to load application");
-            e.printStackTrace();
+            System.err.println("Failed to load application: " + e.getMessage());
         }
     }
 

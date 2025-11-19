@@ -7,7 +7,6 @@ import com.eventlab.exception.ValidationException;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.scene.Scene;
 import javafx.fxml.FXMLLoader;
@@ -32,13 +31,11 @@ public class AuthController {
     @FXML private PasswordField registerPassword;
     @FXML private PasswordField registerConfirmPassword;
     @FXML private ComboBox<String> registerAccountType;
-    @FXML private Button registerButton;
     @FXML private Label registerErrorLabel;
 
     // Tabs
     @FXML private TabPane tabPane;
     @FXML private Tab loginTab;
-    @FXML private Tab registerTab;
 
     private final AuthService authService;
 
@@ -127,12 +124,12 @@ public class AuthController {
 
         try {
             // Attempt registration
-            User user = authService.register(username, email, password, accountType);
+            authService.register(username, email, password, accountType);
 
             // Registration successful - show success message
             showSuccess("Registration successful! You can now login.");
 
-            // Switch to login tab
+            // Switch to log in tab
             if (tabPane != null && loginTab != null) {
                 tabPane.getSelectionModel().select(loginTab);
             }
@@ -150,7 +147,7 @@ public class AuthController {
     /**
      * Navigates to the appropriate dashboard based on user role
      *
-     * @param user the logged in user
+     * @param user the actual user
      */
     private void navigateToDashboard(User user) {
         try {
@@ -169,7 +166,7 @@ public class AuthController {
             stage.setTitle("EventLab - " + user.getRole() + " Dashboard");
 
         } catch (IOException e) {
-            e.printStackTrace();
+            System.err.println("Failed to load dashboard: " + e.getMessage());
             showError(loginErrorLabel, "Failed to load dashboard");
         }
     }
