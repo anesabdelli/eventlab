@@ -108,17 +108,12 @@
     </VBox>
 
     <!-- Events Grid Container -->
-    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="events-scroll-pane">
-        <VBox spacing="10">
-            <FlowPane fx:id="eventsContainer"
-                      hgap="20"
-                      vgap="20"
-                      alignment="TOP_LEFT"
-                      prefWrapLength="1000">
-                <padding>
-                    <Insets top="10" bottom="10" left="10" right="10"/>
-                </padding>
-            </FlowPane>
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
+                style="-fx-background: transparent; -fx-background-color: transparent;">
+        <VBox fx:id="eventsContainer" spacing="15">
+            <padding>
+                <Insets top="5" bottom="5" left="5" right="5"/>
+            </padding>
         </VBox>
     </ScrollPane>
 
