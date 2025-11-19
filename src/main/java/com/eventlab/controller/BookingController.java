@@ -1,0 +1,190 @@
+package com.eventlab.controller;
+
+import com.eventlab.model.booking.Booking;
+import com.eventlab.model.category.TicketCategory;
+import com.eventlab.model.event.Event;
+import com.eventlab.service.BookingService;
+import com.eventlab.service.EventService;
+import com.eventlab.util.SessionManager;
+
+import javafx.collections.FXCollections;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.util.List;
+
+public class BookingController {
+
+    @FXML private Label titleLabel;
+    @FXML private ComboBox<TicketCategory> categoryCombo;
+    @FXML private Spinner<Integer> quantitySpinner;
+    @FXML private Label unitPriceLabel;
+    @FXML private Label totalLabel;
+    @FXML private Label errorLabel;
+
+    private final EventService eventService = new EventService();
+    private final BookingService bookingService = new BookingService();
+    private final SessionManager sessionManager = SessionManager.getInstance();
+
+    private Event event; // l'event sélectionné
+
+    @FXML
+    public void initialize() {
+        errorLabel.setText("");
+
+        SpinnerValueFactory.IntegerSpinnerValueFactory valueFactory =
+                new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 50, 1);
+        quantitySpinner.setValueFactory(valueFactory);
+
+        quantitySpinner.valueProperty().addListener((obs, oldVal, newVal) -> updateTotal());
+
+        categoryCombo.valueProperty().addListener((obs, oldVal, newVal) -> updateTotal());
+
+        categoryCombo.setCellFactory(cb -> new ListCell<>() {
+            @Override
+            protected void updateItem(TicketCategory item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item.getTitle() + " - " + String.format("%.2f €", item.getPrice()));
+                }
+            }
+        });
+        categoryCombo.setButtonCell(new ListCell<>() {
+            @Override
+            protected void updateItem(TicketCategory item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText("Select category");
+                } else {
+                    setText(item.getTitle() + " - " + String.format("%.2f €", item.getPrice()));
+                }
+            }
+        });
+    }
+
+    /**
+     */
+    public void setEvent(Event event) {
+        this.event = event;
+        this.titleLabel.setText("Booking for: " + event.getTitle());
+
+        try {
+            List<TicketCategory> categories =
+                    eventService.getCategoriesByEvent(event.getEventId());
+            categoryCombo.setItems(FXCollections.observableArrayList(categories));
+            if (!categories.isEmpty()) {
+                categoryCombo.getSelectionModel().selectFirst();
+            }
+            updateTotal();
+        } catch (Exception e) {
+            e.printStackTrace();
+            showError("Failed to load ticket categories: " + e.getMessage());
+        }
+    }
+
+    private void updateTotal() {
+        TicketCategory cat = categoryCombo.getValue();
+        Integer qty = quantitySpinner.getValue();
+
+        if (cat == null || qty == null) {
+            unitPriceLabel.setText("-");
+            totalLabel.setText("-");
+            return;
+        }
+
+        double unitPrice = cat.getPrice();
+        double total = unitPrice * qty;
+
+        unitPriceLabel.setText(String.format("%.2f €", unitPrice));
+        totalLabel.setText(String.format("%.2f €", total));
+    }
+
+    @FXML
+    private void handleBookAndPay() {
+        errorLabel.setText("");
+
+        TicketCategory cat = categoryCombo.getValue();
+        if (cat == null) {
+            showError("Please select a ticket category.");
+            return;
+        }
+
+        int qty = quantitySpinner.getValue();
+        if (qty <= 0) {
+            showError("Quantity must be at least 1.");
+            return;
+        }
+
+        Long userId = sessionManager.getCurrentUserId();
+        if (userId == null) {
+            showError("You must be logged in to book.");
+            return;
+        }
+
+        try {
+            int unitPriceInt = cat.getPrice().intValue(); //
+            int participants = qty;
+
+            Booking booking = bookingService.createBooking(
+                    userId,
+                    event.getEventId(),
+                    cat.getCategoryId(),
+                    participants,
+                    qty,
+                    unitPriceInt
+            );
+
+            openPaymentWindow(booking);
+
+            Stage stage = (Stage) titleLabel.getScene().getWindow();
+            stage.close();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            showError("Failed to create booking: " + e.getMessage());
+        }
+    }
+
+    private void openPaymentWindow(Booking booking) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/payment.fxml"));
+            Stage stage = new Stage();
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.setTitle("Payment");
+
+            stage.setScene(new Scene(loader.load()));
+
+            PaymentController paymentController = loader.getController();
+            paymentController.setupPayment(
+                    booking.getBookingId(),
+                    BigDecimal.valueOf(booking.getTotalAmount())
+            );
+
+            paymentController.setOnClose(stage::close);
+
+            stage.show();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            showError("Failed to open payment window: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void handleCancel() {
+        Stage stage = (Stage) titleLabel.getScene().getWindow();
+        stage.close();
+    }
+
+    private void showError(String msg) {
+        errorLabel.setText(msg);
+    }
+}
