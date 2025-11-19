@@ -76,6 +76,45 @@ public class CategoryDAO {
         }
     }
 
+    /**
+     * Updates available seats for a category (reduces by quantity)
+     */
+    public boolean updateAvailableSeats(Long categoryId, int quantity) throws SQLException {
+        String sql = "UPDATE CATEGORY_SEAT SET available_seats = available_seats - ? " +
+                "WHERE category_id = ? AND available_seats >= ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, quantity);
+            stmt.setLong(2, categoryId);
+            stmt.setInt(3, quantity);
+
+            int rows = stmt.executeUpdate();
+            return rows > 0;
+        }
+    }
+
+    /**
+     * Gets a category by ID
+     */
+    public TicketCategory getCategoryById(Long categoryId) throws SQLException {
+        String sql = "SELECT * FROM CATEGORY_SEAT WHERE category_id = ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setLong(1, categoryId);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return extractCategoryFromResultSet(rs);
+                }
+            }
+        }
+        return null;
+    }
+
     private TicketCategory extractCategoryFromResultSet(ResultSet rs) throws SQLException {
         TicketCategory category = new TicketCategory();
         category.setCategoryId(rs.getLong("category_id"));
