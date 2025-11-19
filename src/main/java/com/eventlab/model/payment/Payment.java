@@ -1,4 +1,3 @@
-// src/main/java/com/eventlab/model/payment/Payment.java
 package com.eventlab.model.payment;
 
 import com.eventlab.util.payment.PaymentStatus;

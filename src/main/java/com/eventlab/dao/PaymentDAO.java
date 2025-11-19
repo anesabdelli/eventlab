@@ -1,4 +1,3 @@
-// src/main/java/com/eventlab/dao/PaymentDAO.java
 package com.eventlab.dao;
 
 import com.eventlab.config.DBConnection;
