@@ -4,7 +4,6 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.Font?>
-<?import javafx.scene.shape.SVGPath?>
 
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
@@ -24,74 +23,30 @@
         <TextField fx:id="searchField"
                    promptText="Search by title, artist, or city..."
                    HBox.hgrow="ALWAYS"
-                   style="-fx-padding: 10; -fx-border-color: #e0e0e0; -fx-border-radius: 5;"/>
+                   style="-fx-padding: 10; -fx-border-color: #e0e0e0; -fx-border-radius: 5; -fx-background-radius: 5;"/>
 
-        <Button fx:id="refreshButton"
-                text="Refresh"
+        <Button text="🔄 Refresh"
                 onAction="#handleRefresh"
-                style="-fx-background-color: #e0e0e0; -fx-text-fill: #333; -fx-padding: 10 20; -fx-cursor: hand;">
-            <graphic>
-                <SVGPath content="M17.65 6.35A8 8 0 1 0 19 12h-2A6 6 0 1 1 11 6V1l6 5h-5v2h5z"
-                         style="-fx-fill: #333; -fx-scale-x: 1.2; -fx-scale-y: 1.2;"/>
-            </graphic>
-        </Button>
+                style="-fx-background-color: #e0e0e0; -fx-text-fill: #333; -fx-padding: 10 20; -fx-cursor: hand; -fx-background-radius: 5;"/>
     </HBox>
 
-    <!-- Table -->
-    <TableView fx:id="eventsTable"
-               VBox.vgrow="ALWAYS"
-               style="-fx-border-color: #e0e0e0; -fx-border-radius: 8;">
-        <columns>
-            <TableColumn fx:id="idColumn" text="ID" prefWidth="50"/>
-            <TableColumn fx:id="titleColumn" text="Title" prefWidth="200"/>
-            <TableColumn fx:id="artistColumn" text="Artist" prefWidth="150"/>
-            <TableColumn fx:id="dateColumn" text="Date" prefWidth="100"/>
-            <TableColumn fx:id="cityColumn" text="City" prefWidth="120"/>
-            <TableColumn fx:id="typeColumn" text="Type" prefWidth="100"/>
-        </columns>
-    </TableView>
-
-    <!-- Action Buttons -->
-    <HBox spacing="15" alignment="CENTER">
-
-        <!-- View Categories -->
-        <Button fx:id="viewCategoriesButton"
-                text="View Categories"
-                onAction="#handleViewCategories"
-                style="-fx-background-color: #667eea; -fx-text-fill: white; -fx-padding: 15 30; -fx-font-weight: bold; -fx-cursor: hand;">
-            <graphic>
-                <SVGPath content="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"
-                         style="-fx-fill: white; -fx-scale-x: 1; -fx-scale-y: 1;"/>
-            </graphic>
-        </Button>
-
-        <!-- Edit Event -->
-        <Button fx:id="editButton"
-                text="Edit Event"
-                onAction="#handleEditEvent"
-                style="-fx-background-color: #667eea; -fx-text-fill: white; -fx-padding: 15 30; -fx-font-weight: bold; -fx-cursor: hand;">
-            <graphic>
-                <SVGPath content="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z M20.71 7.04c.39-.39.39-1.02
-                                  0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0L15 4.59l3.75 3.75 1.96-1.3z"
-                         style="-fx-fill: white; -fx-scale-x: 1; -fx-scale-y: 1;"/>
-            </graphic>
-        </Button>
-
-        <!-- Delete Event -->
-        <Button fx:id="deleteButton"
-                text="Delete Event"
-                onAction="#handleDelete"
-                style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-padding: 15 30; -fx-font-weight: bold; -fx-cursor: hand;">
-            <graphic>
-                <SVGPath content="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12z
-                                  M19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"
-                         style="-fx-fill: white; -fx-scale-x: 1.2; -fx-scale-y: 1.2;"/>
-            </graphic>
-        </Button>
-
-    </HBox>
+    <!-- Events Grid Container -->
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
+                style="-fx-background: transparent; -fx-background-color: transparent;">
+        <VBox spacing="10">
+            <FlowPane fx:id="eventsContainer"
+                      hgap="20"
+                      vgap="20"
+                      alignment="TOP_LEFT"
+                      prefWrapLength="1000">
+                <padding>
+                    <Insets top="10" bottom="10" left="10" right="10"/>
+                </padding>
+            </FlowPane>
+        </VBox>
+    </ScrollPane>
 
     <!-- Status Label -->
-    <Label fx:id="statusLabel" wrapText="true"/>
+    <Label fx:id="statusLabel" wrapText="true" style="-fx-font-size: 14px;"/>
 
 </VBox>

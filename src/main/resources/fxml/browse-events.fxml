@@ -107,31 +107,20 @@
         </HBox>
     </VBox>
 
-    <!-- Events Table -->
-    <TableView fx:id="eventsTable"
-               styleClass="modern-table"
-               VBox.vgrow="ALWAYS">
-        <columns>
-            <TableColumn fx:id="titleColumn" text="Title" prefWidth="200"/>
-            <TableColumn fx:id="artistColumn" text="Artist" prefWidth="150"/>
-            <TableColumn fx:id="dateColumn" text="Date" prefWidth="120"/>
-            <TableColumn fx:id="cityColumn" text="City" prefWidth="120"/>
-            <TableColumn fx:id="typeColumn" text="Type" prefWidth="100"/>
-            <TableColumn fx:id="priceColumn" text="Price" prefWidth="80"/>
-            <TableColumn fx:id="seatsColumn" text="Seats" prefWidth="80"/>
-        </columns>
-        <columnResizePolicy>
-            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
-        </columnResizePolicy>
-    </TableView>
-
-    <!-- Action Buttons -->
-    <HBox spacing="15" alignment="CENTER">
-        <Button fx:id="viewDetailsButton"
-                text="👁️ View Details"
-                onAction="#handleViewDetails"
-                styleClass="primary-button"/>
-    </HBox>
+    <!-- Events Grid Container -->
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="events-scroll-pane">
+        <VBox spacing="10">
+            <FlowPane fx:id="eventsContainer"
+                      hgap="20"
+                      vgap="20"
+                      alignment="TOP_LEFT"
+                      prefWrapLength="1000">
+                <padding>
+                    <Insets top="10" bottom="10" left="10" right="10"/>
+                </padding>
+            </FlowPane>
+        </VBox>
+    </ScrollPane>
 
     <!-- Status Label -->
     <Label fx:id="statusLabel" styleClass="status-label" wrapText="true"/>

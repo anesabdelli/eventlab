@@ -8,9 +8,11 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
-import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.layout.GridPane;
+import javafx.scene.layout.*;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -18,16 +20,11 @@ import java.util.List;
 
 /**
  * Controller for browsing events (Client view)
+ * Displays events as interactive cards with key information
  */
 public class BrowseEventsController {
 
-    @FXML private TableView<Event> eventsTable;
-    @FXML private TableColumn<Event, String> titleColumn;
-    @FXML private TableColumn<Event, String> artistColumn;
-    @FXML private TableColumn<Event, LocalDate> dateColumn;
-    @FXML private TableColumn<Event, String> cityColumn;
-    @FXML private TableColumn<Event, String> typeColumn;
-
+    @FXML private FlowPane eventsContainer;
     @FXML private TextField searchField;
     @FXML private ComboBox<String> cityFilterCombo;
     @FXML private ComboBox<String> typeFilterCombo;
@@ -35,8 +32,6 @@ public class BrowseEventsController {
     @FXML private TextField maxPriceField;
     @FXML private DatePicker startDatePicker;
     @FXML private DatePicker endDatePicker;
-
-    @FXML private Button viewDetailsButton;
     @FXML private Label statusLabel;
 
     private final EventService eventService;
@@ -49,42 +44,15 @@ public class BrowseEventsController {
 
     @FXML
     public void initialize() {
-        setupTableColumns();
         loadAllEvents();
         loadFilters();
-
-        viewDetailsButton.setDisable(true);
-        eventsTable.getSelectionModel().selectedItemProperty().addListener(
-                (obs, oldSelection, newSelection) -> viewDetailsButton.setDisable(newSelection == null)
-        );
-    }
-
-    private void setupTableColumns() {
-        titleColumn.setCellValueFactory(new PropertyValueFactory<>("title"));
-        artistColumn.setCellValueFactory(new PropertyValueFactory<>("artist"));
-        dateColumn.setCellValueFactory(new PropertyValueFactory<>("eventDate"));
-        cityColumn.setCellValueFactory(new PropertyValueFactory<>("city"));
-        typeColumn.setCellValueFactory(new PropertyValueFactory<>("type"));
-
-        // Format date
-        dateColumn.setCellFactory(col -> new TableCell<Event, LocalDate>() {
-            @Override
-            protected void updateItem(LocalDate date, boolean empty) {
-                super.updateItem(date, empty);
-                if (empty || date == null) {
-                    setText(null);
-                } else {
-                    setText(date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
-                }
-            }
-        });
     }
 
     private void loadAllEvents() {
         try {
             List<Event> events = eventService.getAllEvents();
             eventsList.setAll(events);
-            eventsTable.setItems(eventsList);
+            displayEventsAsCards(events);
             updateStatus(events.size() + " event(s) available");
         } catch (ValidationException e) {
             showError("Failed to load events: " + e.getMessage());
@@ -113,6 +81,203 @@ public class BrowseEventsController {
         }
     }
 
+    /**
+     * Displays events as interactive cards in the FlowPane
+     */
+    private void displayEventsAsCards(List<Event> events) {
+        eventsContainer.getChildren().clear();
+
+        if (events.isEmpty()) {
+            Label emptyLabel = new Label("No events found");
+            emptyLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: #95a5a6; -fx-padding: 40;");
+            eventsContainer.getChildren().add(emptyLabel);
+            return;
+        }
+
+        for (Event event : events) {
+            VBox card = createEventCard(event);
+            eventsContainer.getChildren().add(card);
+        }
+    }
+
+    /**
+     * Creates a visual card for an event with key information
+     */
+    private VBox createEventCard(Event event) {
+        VBox card = new VBox(12);
+        card.setPrefWidth(320);
+        card.setMinHeight(280);
+        card.setStyle(
+                "-fx-background-color: white;" +
+                        "-fx-border-color: #e0e0e0;" +
+                        "-fx-border-width: 1;" +
+                        "-fx-border-radius: 12;" +
+                        "-fx-background-radius: 12;" +
+                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 8, 0, 0, 2);" +
+                        "-fx-cursor: hand;"
+        );
+        card.setPadding(new Insets(20));
+
+        // Hover effect
+        card.setOnMouseEntered(e -> card.setStyle(
+                card.getStyle() + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 12, 0, 0, 4);"
+        ));
+        card.setOnMouseExited(e -> card.setStyle(
+                card.getStyle().replace("-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 12, 0, 0, 4);",
+                        "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 8, 0, 0, 2);")
+        ));
+
+        // Event Type Badge
+        Label typeBadge = new Label(getEventTypeEmoji(event.getType()) + " " + event.getType());
+        typeBadge.setStyle(
+                "-fx-background-color: " + getEventTypeColor(event.getType()) + ";" +
+                        "-fx-text-fill: white;" +
+                        "-fx-padding: 5 12;" +
+                        "-fx-background-radius: 15;" +
+                        "-fx-font-size: 11px;" +
+                        "-fx-font-weight: bold;"
+        );
+        HBox badgeBox = new HBox(typeBadge);
+        badgeBox.setAlignment(Pos.TOP_LEFT);
+
+        // Title
+        Label title = new Label(event.getTitle());
+        title.setFont(Font.font("System", FontWeight.BOLD, 18));
+        title.setStyle("-fx-text-fill: #2c3e50;");
+        title.setWrapText(true);
+        title.setMaxWidth(280);
+
+        // Artist
+        Label artist = new Label("🎤 " + event.getArtist());
+        artist.setStyle("-fx-text-fill: #555; -fx-font-size: 14px;");
+        artist.setWrapText(true);
+
+        // Date and Time
+        String dateStr = event.getEventDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        String timeStr = event.getEventTime().format(DateTimeFormatter.ofPattern("HH:mm"));
+        Label dateTime = new Label("📅 " + dateStr + " • ⏰ " + timeStr);
+        dateTime.setStyle("-fx-text-fill: #7f8c8d; -fx-font-size: 13px;");
+
+        // Location
+        Label location = new Label("📍 " + event.getCity() + ", " + event.getAddress());
+        location.setStyle("-fx-text-fill: #7f8c8d; -fx-font-size: 13px;");
+        location.setWrapText(true);
+        location.setMaxWidth(280);
+
+        // Get price range and seats info
+        try {
+            List<TicketCategory> categories = eventService.getCategoriesByEvent(event.getEventId());
+
+            Separator separator = new Separator();
+            separator.setPadding(new Insets(5, 0, 5, 0));
+
+            VBox infoBox = new VBox(8);
+
+            if (!categories.isEmpty()) {
+                // Price range
+                double minPrice = categories.stream()
+                        .mapToDouble(TicketCategory::getPrice)
+                        .min().orElse(0);
+                double maxPrice = categories.stream()
+                        .mapToDouble(TicketCategory::getPrice)
+                        .max().orElse(0);
+
+                String priceText = minPrice == maxPrice
+                        ? String.format("💰 %.2f €", minPrice)
+                        : String.format("💰 From %.2f € to %.2f €", minPrice, maxPrice);
+
+                Label price = new Label(priceText);
+                price.setStyle("-fx-text-fill: #27ae60; -fx-font-weight: bold; -fx-font-size: 14px;");
+
+                // Total available seats
+                int totalSeats = categories.stream()
+                        .mapToInt(TicketCategory::getAvailableSeats)
+                        .sum();
+
+                Label seats = new Label("🎫 " + totalSeats + " seats available");
+                seats.setStyle("-fx-text-fill: " + (totalSeats > 50 ? "#27ae60" : "#e67e22") +
+                        "; -fx-font-size: 13px;");
+
+                infoBox.getChildren().addAll(separator, price, seats);
+            }
+
+            card.getChildren().addAll(badgeBox, title, artist, dateTime, location, infoBox);
+
+        } catch (ValidationException e) {
+            card.getChildren().addAll(badgeBox, title, artist, dateTime, location);
+        }
+
+        // Spacer to push button to bottom
+        Region spacer = new Region();
+        VBox.setVgrow(spacer, Priority.ALWAYS);
+        card.getChildren().add(spacer);
+
+        // View Details Button
+        Button detailsBtn = new Button("View Details");
+        detailsBtn.setStyle(
+                "-fx-background-color: #667eea;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-padding: 10 20;" +
+                        "-fx-background-radius: 8;" +
+                        "-fx-cursor: hand;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-font-size: 13px;"
+        );
+        detailsBtn.setMaxWidth(Double.MAX_VALUE);
+        detailsBtn.setOnAction(e -> showEventDetailsDialog(event));
+
+        // Hover effect for button
+        detailsBtn.setOnMouseEntered(e -> detailsBtn.setStyle(
+                detailsBtn.getStyle() + "-fx-background-color: #5568d3;"
+        ));
+        detailsBtn.setOnMouseExited(e -> detailsBtn.setStyle(
+                detailsBtn.getStyle().replace("-fx-background-color: #5568d3;", "-fx-background-color: #667eea;")
+        ));
+
+        card.getChildren().add(detailsBtn);
+
+        // Make entire card clickable
+        card.setOnMouseClicked(e -> {
+            if (e.getTarget() != detailsBtn) {
+                showEventDetailsDialog(event);
+            }
+        });
+
+        return card;
+    }
+
+    /**
+     * Returns emoji for event type
+     */
+    private String getEventTypeEmoji(String type) {
+        return switch (type.toLowerCase()) {
+            case "concert" -> "🎵";
+            case "conference" -> "🎤";
+            case "sport" -> "⚽";
+            case "theater" -> "🎭";
+            case "festival" -> "🎉";
+            case "exhibition" -> "🖼️";
+            case "workshop" -> "🛠️";
+            default -> "📌";
+        };
+    }
+
+    /**
+     * Returns color for event type badge
+     */
+    private String getEventTypeColor(String type) {
+        return switch (type.toLowerCase()) {
+            case "concert" -> "#e74c3c";
+            case "conference" -> "#3498db";
+            case "sport" -> "#f39c12";
+            case "theater" -> "#9b59b6";
+            case "festival" -> "#1abc9c";
+            case "exhibition" -> "#34495e";
+            case "workshop" -> "#16a085";
+            default -> "#95a5a6";
+        };
+    }
+
     @FXML
     private void handleSearch() {
         String keyword = searchField.getText().trim();
@@ -124,7 +289,7 @@ public class BrowseEventsController {
 
         try {
             List<Event> events = eventService.searchEvents(keyword);
-            eventsList.setAll(events);
+            displayEventsAsCards(events);
             updateStatus(events.size() + " event(s) found for \"" + keyword + "\"");
         } catch (ValidationException e) {
             showError("Search failed: " + e.getMessage());
@@ -172,7 +337,7 @@ public class BrowseEventsController {
                 events = eventService.filterByDateRange(startDate, endDate);
             }
 
-            eventsList.setAll(events);
+            displayEventsAsCards(events);
             updateStatus(events.size() + " event(s) match filters");
 
         } catch (ValidationException e) {
@@ -192,17 +357,9 @@ public class BrowseEventsController {
         loadAllEvents();
     }
 
-    @FXML
-    private void handleViewDetails() {
-        Event selectedEvent = eventsTable.getSelectionModel().getSelectedItem();
-        if (selectedEvent == null) {
-            showError("Please select an event");
-            return;
-        }
-
-        showEventDetailsDialog(selectedEvent);
-    }
-
+    /**
+     * Shows detailed event information in a dialog
+     */
     private void showEventDetailsDialog(Event event) {
         try {
             // Get categories for this event
@@ -220,7 +377,9 @@ public class BrowseEventsController {
             int row = 0;
 
             grid.add(new Label("Artist/Speaker:"), 0, row);
-            grid.add(new Label(event.getArtist()), 1, row++);
+            Label artistLabel = new Label(event.getArtist());
+            artistLabel.setStyle("-fx-font-weight: bold;");
+            grid.add(artistLabel, 1, row++);
 
             grid.add(new Label("Date:"), 0, row);
             grid.add(new Label(event.getEventDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))), 1, row++);
@@ -244,7 +403,9 @@ public class BrowseEventsController {
                 for (TicketCategory cat : categories) {
                     String catInfo = String.format("%s: %.2f € (%d seats available)",
                             cat.getTitle(), cat.getPrice(), cat.getAvailableSeats());
-                    grid.add(new Label("  • " + catInfo), 0, row++, 2, 1);
+                    Label catLabel = new Label("  • " + catInfo);
+                    catLabel.setStyle("-fx-padding: 2 0 2 0;");
+                    grid.add(catLabel, 0, row++, 2, 1);
                 }
             }
 
@@ -254,10 +415,12 @@ public class BrowseEventsController {
                 descArea.setWrapText(true);
                 descArea.setEditable(false);
                 descArea.setPrefRowCount(3);
+                descArea.setMaxWidth(400);
                 grid.add(descArea, 0, row++, 2, 1);
             }
 
             alert.getDialogPane().setContent(grid);
+            alert.getDialogPane().setMinWidth(500);
             alert.showAndWait();
 
         } catch (ValidationException e) {
