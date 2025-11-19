@@ -88,7 +88,6 @@ public class AuthController {
             // Attempt login
             User user = authService.login(email, password);
 
-            showSuccess("Login successful! Welcome " + user.getUsername());
             // Login successful - navigate to appropriate dashboard
             navigateToDashboard(user);
 
@@ -161,6 +160,7 @@ public class AuthController {
             if (user.getRole().equals("CLIENT")) {
                 loader = new FXMLLoader(getClass().getResource("/fxml/client-dashboard.fxml"));
             } else {
+                //waiting organizer dashboard
                 loader = new FXMLLoader(getClass().getResource("/fxml/organizer-dashboard.fxml"));
             }
 
