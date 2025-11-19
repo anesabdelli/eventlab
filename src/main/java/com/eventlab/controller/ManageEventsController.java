@@ -8,9 +8,16 @@ import com.eventlab.util.SessionManager;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.stage.Stage;
+import javafx.event.ActionEvent;
 
+
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -30,6 +37,7 @@ public class ManageEventsController {
     @FXML private TableColumn<Event, String> typeColumn;
 
     @FXML private Button viewCategoriesButton;
+    @FXML private Button editButton;
     @FXML private Button deleteButton;
     @FXML private Button refreshButton;
     @FXML private Label statusLabel;
@@ -54,6 +62,7 @@ public class ManageEventsController {
 
         // Disable buttons until selection
         viewCategoriesButton.setDisable(true);
+        editButton.setDisable(true);
         deleteButton.setDisable(true);
 
         // Enable buttons on selection
@@ -61,6 +70,7 @@ public class ManageEventsController {
                 (obs, oldSelection, newSelection) -> {
                     boolean hasSelection = newSelection != null;
                     viewCategoriesButton.setDisable(!hasSelection);
+                    editButton.setDisable(!hasSelection);
                     deleteButton.setDisable(!hasSelection);
                 }
         );
@@ -113,6 +123,36 @@ public class ManageEventsController {
         } catch (ValidationException e) {
             showError("Failed to load events: " + e.getMessage());
         }
+    }
+
+    @FXML
+    private void handleEditEvent(ActionEvent event) {
+
+        Event selectedEvent = eventsTable.getSelectionModel().getSelectedItem();
+        if (selectedEvent == null) {
+            showError("Please select an event");
+            return;
+        }
+
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/fxml/edit-event.fxml")
+            );
+            Parent root = loader.load();
+            EditEventController controller = loader.getController();
+            controller.setEvent(selectedEvent);
+            controller.setOnSaveCallback(this::handleRefresh);
+
+            Stage stage = new Stage();
+            stage.setTitle("Edit Event");
+            stage.setScene(new Scene(root));
+            stage.show();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+
+        }
+
+
     }
 
     @FXML
@@ -240,4 +280,6 @@ public class ManageEventsController {
         statusLabel.setText("✅ " + message);
         statusLabel.setStyle("-fx-text-fill: #27ae60; -fx-font-weight: bold;");
     }
+
+
 }

@@ -5,10 +5,12 @@ import com.eventlab.model.event.Event;
 import com.eventlab.model.category.TicketCategory;
 import com.eventlab.service.EventService;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -246,6 +248,8 @@ public class EditEventController {
 
             showSuccess("Event updated successfully!");
 
+            Stage stage = (Stage) saveButton.getScene().getWindow();
+            stage.close();
             if (onSaveCallback != null) {
                 onSaveCallback.run();
             }
