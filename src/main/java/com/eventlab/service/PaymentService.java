@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 public class PaymentService {
 
     private final PaymentDAO paymentDAO = new PaymentDAO();
+    private final BookingService bookingService = new BookingService();
 
     /**
      * Processes a payment with full card validation.
@@ -53,6 +54,21 @@ public class PaymentService {
         } catch (Exception e) {
             throw new PaymentException("Database error: " + e.getMessage());
         }
+
+//        try {
+//            Payment savedPayment = paymentDAO.create(payment);
+//
+//            try {
+//                bookingService.confirmBooking(reservationId);
+//            } catch (Exception e) {
+//                System.err.println("Failed to confirm booking after payment: " + e.getMessage());
+//            }
+//
+//            return savedPayment;
+//
+//        } catch (Exception e) {
+//            throw new PaymentException("Database error: " + e.getMessage());
+//        }
     }
 
     /**

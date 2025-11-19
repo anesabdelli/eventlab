@@ -32,7 +32,7 @@ public class BookingController {
     private final BookingService bookingService = new BookingService();
     private final SessionManager sessionManager = SessionManager.getInstance();
 
-    private Event event; // l'event sélectionné
+    private Event event;
 
     @FXML
     public void initialize() {
@@ -111,17 +111,19 @@ public class BookingController {
     private void handleBookAndPay() {
         errorLabel.setText("");
 
-        TicketCategory cat = categoryCombo.getValue();
-        if (cat == null) {
+        TicketCategory selectedCategory = categoryCombo.getValue();
+        if (selectedCategory == null) {
             showError("Please select a ticket category.");
             return;
         }
 
-        int qty = quantitySpinner.getValue();
-        if (qty <= 0) {
+        int quantity = quantitySpinner.getValue();
+        if (quantity <= 0) {
             showError("Quantity must be at least 1.");
             return;
         }
+
+        int participants = quantity;
 
         Long userId = sessionManager.getCurrentUserId();
         if (userId == null) {
@@ -129,23 +131,23 @@ public class BookingController {
             return;
         }
 
-        try {
-            int unitPriceInt = cat.getPrice().intValue(); //
-            int participants = qty;
+        if (event == null || event.getEventId() == null) {
+            showError("No event selected.");
+            return;
+        }
 
+        try {
             Booking booking = bookingService.createBooking(
                     userId,
                     event.getEventId(),
-                    cat.getCategoryId(),
+                    selectedCategory,
                     participants,
-                    qty,
-                    unitPriceInt
+                    quantity
             );
 
             openPaymentWindow(booking);
 
-            Stage stage = (Stage) titleLabel.getScene().getWindow();
-            stage.close();
+            ((Stage) titleLabel.getScene().getWindow()).close();
 
         } catch (Exception e) {
             e.printStackTrace();
