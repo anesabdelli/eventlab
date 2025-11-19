@@ -50,25 +50,20 @@ public class PaymentService {
 
         // 3. Save to database
         try {
-            return paymentDAO.create(payment);
+            Payment savedPayment = paymentDAO.create(payment);
+
+            // 4. Confirm the booking after successful payment
+            try {
+                bookingService.confirmBooking(reservationId);
+            } catch (Exception e) {
+                System.err.println("Failed to confirm booking after payment: " + e.getMessage());
+            }
+
+            return savedPayment;
+
         } catch (Exception e) {
             throw new PaymentException("Database error: " + e.getMessage());
         }
-
-//        try {
-//            Payment savedPayment = paymentDAO.create(payment);
-//
-//            try {
-//                bookingService.confirmBooking(reservationId);
-//            } catch (Exception e) {
-//                System.err.println("Failed to confirm booking after payment: " + e.getMessage());
-//            }
-//
-//            return savedPayment;
-//
-//        } catch (Exception e) {
-//            throw new PaymentException("Database error: " + e.getMessage());
-//        }
     }
 
     /**
