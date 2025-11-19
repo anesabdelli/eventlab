@@ -40,7 +40,7 @@ public class BookingService {
     }
 
     public boolean cancelBooking(long bookingId, long userId) throws Exception {
-        return bookingDAO.CancelBooking(bookingId, userId);
+        return bookingDAO.cancelBooking(bookingId, userId);
     }
 
     public List<Booking> getBookingsByUser(long userId) throws Exception {

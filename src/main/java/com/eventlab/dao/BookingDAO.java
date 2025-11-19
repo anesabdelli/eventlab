@@ -47,7 +47,17 @@ public class BookingDAO {
         }
         return booking;
     }
-    public boolean CancelBooking(long bookingId, long userId) throws SQLException {
+
+//    public boolean bookingPaid(long bookingId, long userId) throw SQLException {
+//        String sql = "UPDATE Booking SET status = ? WHERE booking_id = ? AND user_id = ?";
+//
+//        try(Connection conn = DBConnection.getConnection();
+//        PreparedStatement stmt = conn.prepareStatement(sql)) {
+//            stmt.setString(1, Status.CONFIRMED.name());
+//        }
+//    }
+
+    public boolean cancelBooking(long bookingId, long userId) throws SQLException {
         String sql = " UPDATE Booking " + " SET status = ?, cancelled_date = ? " + " WHERE booking_id = ? AND user_id = ? ";
 
         try (Connection conn = DBConnection.getConnection();
@@ -110,6 +120,7 @@ public class BookingDAO {
 
         return booking;
     }
+
 }
 
 
