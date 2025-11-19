@@ -58,4 +58,15 @@ public class PaymentDAO {
         }
         return null;
     }
+
+    public void updateStatus(long reservationId, String status) throws SQLException {
+        String sql = "UPDATE Reservation SET status = ? WHERE id = ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, status);
+            ps.setLong(2, reservationId);
+            ps.executeUpdate();
+        }
+    }
 }

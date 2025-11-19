@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.*?>
+<?import java.util.*?>
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.text.Font?>
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.eventlab.controller.PaymentController"
+            styleClass="root" >
+
+    <!-- HEADER -->
+    <top>
+        <VBox alignment="CENTER" styleClass="header" spacing="10">
+            <padding>
+                <Insets top="30" bottom="30" left="20" right="20"/>
+            </padding>
+
+            <Label text="Secure Payment" styleClass="title"/>
+            <Label text="Complete your transaction safely" styleClass="subtitle"/>
+        </VBox>
+    </top>
+
+    <!-- MAIN CONTENT -->
+    <center>
+        <VBox alignment="CENTER" spacing="25" styleClass="form-container">
+            <padding>
+                <Insets top="40" bottom="40" left="50" right="50"/>
+            </padding>
+
+            <!-- Amount -->
+            <VBox spacing="8" alignment="CENTER">
+                <Label text="Amount to Pay" styleClass="field-label"/>
+                <!-- Dynamic amount coming from controller -->
+                <Label fx:id="amountLabel" styleClass="payment-amount"/>
+            </VBox>
+
+
+            <!-- CARD PREVIEW -->
+            <Pane styleClass="card-preview">
+                <VBox spacing="20">
+                    <padding>
+                        <Insets top="20" right="20" bottom="20" left="20"/>
+                    </padding>
+                    <Label fx:id="previewNumber" text="•••• •••• •••• ••••" styleClass="card-number-preview"/>
+                    <HBox spacing="40">
+                        <VBox>
+                            <Label text="EXPIRES" styleClass="card-preview-label"/>
+                            <Label fx:id="previewExpiry" text="MM/YY" styleClass="card-small-preview"/>
+                        </VBox>
+                        <VBox>
+                            <Label text="CVV" styleClass="card-preview-label"/>
+                            <Label fx:id="previewCvv" text="•••" styleClass="card-small-preview"/>
+                        </VBox>
+                    </HBox>
+                </VBox>
+            </Pane>
+
+            <!-- INPUT FIELDS -->
+            <VBox spacing="20" alignment="CENTER">
+
+                <!-- CARD NUMBER -->
+                <VBox spacing="8">
+                    <Label text="Card Number" styleClass="field-label"/>
+                    <TextField fx:id="cardNumberField"
+                               promptText="1234 5678 9012 3456"
+                               styleClass="text-field"
+                               onKeyTyped="#onCardNumberTyped"/>
+                </VBox>
+
+                <HBox spacing="20" alignment="CENTER">
+
+                    <!-- EXPIRY -->
+                    <VBox spacing="8">
+                        <Label text="Expiry (MM/YY)" styleClass="field-label"/>
+                        <TextField fx:id="expiryField"
+                                   promptText="MM/YY"
+                                   styleClass="text-field"
+                                   onKeyTyped="#onExpiryTyped"
+                                   prefWidth="150"/>
+                    </VBox>
+
+                    <!-- CVV -->
+                    <VBox spacing="8">
+                        <Label text="CVV" styleClass="field-label"/>
+                        <TextField fx:id="cvvField"
+                                   promptText="123"
+                                   styleClass="text-field"
+                                   onKeyTyped="#onCvvTyped"
+                                   prefWidth="120"/>
+                    </VBox>
+
+                </HBox>
+            </VBox>
+
+            <Label fx:id="errorLabel" styleClass="error-label"/>
+
+            <!-- BUTTONS -->
+            <HBox spacing="20" alignment="CENTER">
+                <Button fx:id="payButton"
+                        text="Pay Now"
+                        onAction="#handlePay"
+                        styleClass="primary-button"/>
+
+                <Button fx:id="cancelButton"
+                        text="Cancel"
+                        onAction="#handleCancel"
+                        styleClass="cancel-button"/>
+            </HBox>
+
+        </VBox>
+    </center>
+
+    <!-- FOOTER -->
+    <bottom>
+        <HBox alignment="CENTER" styleClass="footer">
+            <padding><Insets top="20" bottom="20"/></padding>
+            <Label text="© 2024 EventLab - Secure Payments" styleClass="footer-text"/>
+        </HBox>
+    </bottom>
+</BorderPane>

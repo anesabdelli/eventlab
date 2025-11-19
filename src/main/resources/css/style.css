@@ -217,3 +217,55 @@
 .text-field, .password-field, .combo-box, .primary-button {
     -fx-transition: all 0.3s ease;
 }
+
+/* ===============================
+   PAYMENT PAGE EXTRA STYLES
+   =============================== */
+
+.payment-amount {
+    -fx-text-fill: #333;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+/* Card preview */
+.card-preview {
+    -fx-background-color: linear-gradient(to right, #667eea, #764ba2);
+    -fx-background-radius: 15;
+    -fx-pref-width: 350;
+    -fx-pref-height: 180;
+}
+
+.card-number-preview {
+    -fx-text-fill: white;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.card-small-preview {
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+}
+
+.card-preview-label {
+    -fx-text-fill: rgba(255,255,255,0.7);
+    -fx-font-size: 10px;
+}
+
+/* Buttons */
+.cancel-button {
+    -fx-background-color: #e0e0e0;
+    -fx-background-radius: 8;
+    -fx-font-weight: bold;
+    -fx-text-fill: #333;
+    -fx-padding: 12 30 12 30;
+}
+
+.cancel-button:hover {
+    -fx-background-color: #d5d5d5;
+}
+
+.text-field.error {
+    -fx-border-color: #e74c3c;
+    -fx-border-width: 2;
+}

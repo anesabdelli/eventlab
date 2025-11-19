@@ -35,7 +35,7 @@ public class PaymentService {
                 throw new PaymentException("This reservation is already paid.");
             }
         } catch (Exception e) {
-            throw new PaymentException("Error checking previous payments: " + e.getMessage());
+            throw new PaymentException(e.getMessage());
         }
 
         // 1. Validate card
