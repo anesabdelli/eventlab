@@ -31,7 +31,7 @@ public class PaymentService {
         // 0. Prevent double payment
         try {
             Payment lastPayment = paymentDAO.findLatestByReservationId(reservationId);
-            if (lastPayment != null && lastPayment.getPaymentStatus() == PaymentStatus.completed) {
+            if (lastPayment != null && lastPayment.getPaymentStatus() == PaymentStatus.Paid) {
                 throw new PaymentException("This reservation is already paid.");
             }
         } catch (Exception e) {
@@ -45,7 +45,7 @@ public class PaymentService {
 
         // 2. Create payment object
         Payment payment = new Payment(reservationId, amount);
-        payment.setPaymentStatus(PaymentStatus.completed);
+        payment.setPaymentStatus(PaymentStatus.Paid);
 
         // 3. Save to database
         try {
