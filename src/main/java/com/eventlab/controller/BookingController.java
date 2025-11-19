@@ -71,10 +71,11 @@ public class BookingController {
     }
 
     /**
+     * Sets the event to book
      */
     public void setEvent(Event event) {
         this.event = event;
-        this.titleLabel.setText("Booking for: " + event.getTitle());
+        this.titleLabel.setText(event.getTitle());
 
         try {
             List<TicketCategory> categories =

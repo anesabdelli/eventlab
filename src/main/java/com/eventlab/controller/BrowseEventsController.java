@@ -7,14 +7,18 @@ import com.eventlab.service.EventService;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -226,18 +230,23 @@ public class BrowseEventsController {
             // Silent fail - just don't show price/seats
         }
 
+        // Book Now Button
+        Button bookBtn = new Button("🎫 Book Now");
+        bookBtn.getStyleClass().add("book-now-button");
+        bookBtn.setOnAction(e -> openBookingDialog(event));
+
         // View Details Button
         Button detailsBtn = new Button("View Details →");
         detailsBtn.getStyleClass().add("view-details-button");
         detailsBtn.setOnAction(e -> showModernEventDetails(event));
 
-        rightSection.getChildren().add(detailsBtn);
+        rightSection.getChildren().addAll(bookBtn, detailsBtn);
 
         card.getChildren().addAll(leftSection, rightSection);
 
-        // Make card clickable
+        // Make card clickable (but not when clicking buttons)
         card.setOnMouseClicked(e -> {
-            if (e.getTarget() != detailsBtn) {
+            if (e.getTarget() != detailsBtn && e.getTarget() != bookBtn) {
                 showModernEventDetails(event);
             }
         });
@@ -353,11 +362,28 @@ public class BrowseEventsController {
             scrollPane.getStyleClass().add("dialog-scroll-pane");
 
             dialog.getDialogPane().setContent(scrollPane);
-            dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+            dialog.getDialogPane().getButtonTypes().addAll(ButtonType.CLOSE);
 
-            // Style the close button
+            // Add Book Now button to dialog
+            ButtonType bookButtonType = new ButtonType("🎫 Book Now", ButtonBar.ButtonData.OK_DONE);
+            dialog.getDialogPane().getButtonTypes().add(0, bookButtonType);
+
+            // Style the buttons
             Button closeButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.CLOSE);
             closeButton.getStyleClass().add("dialog-close-button");
+
+            Button bookButton = (Button) dialog.getDialogPane().lookupButton(bookButtonType);
+            if (bookButton != null) {
+                bookButton.getStyleClass().add("dialog-book-button");
+            }
+
+            // Handle book button click
+            dialog.setResultConverter(buttonType -> {
+                if (buttonType == bookButtonType) {
+                    openBookingDialog(event);
+                }
+                return null;
+            });
 
             dialog.showAndWait();
 
@@ -561,6 +587,34 @@ public class BrowseEventsController {
         startDatePicker.setValue(null);
         endDatePicker.setValue(null);
         loadAllEvents();
+    }
+
+    /**
+     * Opens the booking dialog for the selected event
+     */
+    private void openBookingDialog(Event event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/Booking.fxml"));
+            Stage stage = new Stage();
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.setTitle("Book Event - " + event.getTitle());
+            stage.setScene(new Scene(loader.load()));
+
+            BookingController controller = loader.getController();
+            controller.setEvent(event);
+
+            stage.showAndWait();
+
+            // Refresh events after booking to update available seats
+            loadAllEvents();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            showError("Failed to open booking window: " + e.getMessage());
+        } catch (Exception e) {
+            e.printStackTrace();
+            showError("Error: " + e.getMessage());
+        }
     }
 
     private void updateStatus(String message) {

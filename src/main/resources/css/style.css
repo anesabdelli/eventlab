@@ -553,6 +553,21 @@
     -fx-background-color: #5568d3;
 }
 
+/* Book Now button */
+.book-now-button {
+    -fx-background-color: #27ae60;
+    -fx-text-fill: white;
+    -fx-padding: 12 24;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+}
+
+.book-now-button:hover {
+    -fx-background-color: #229954;
+}
+
 /* Event details dialog */
 .event-details-header {
     -fx-text-fill: white;
@@ -652,6 +667,25 @@
     -fx-font-weight: bold;
     -fx-background-radius: 8;
     -fx-cursor: hand;
+}
+
+.dialog-close-button:hover {
+    -fx-background-color: #5568d3;
+}
+
+/* Dialog book button */
+.dialog-book-button {
+    -fx-background-color: #27ae60;
+    -fx-text-fill: white;
+    -fx-padding: 10 30;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.dialog-book-button:hover {
+    -fx-background-color: #229954;
 }
 
 .dialog-scroll-pane {
