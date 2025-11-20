@@ -11,7 +11,7 @@ import java.time.Duration;
  */
 public class BookingValidator {
 
-    private static final long CANCELLATION_DEADLINE_HOURS = 48;
+    private static final long CANCELLATION_DEADLINE_HOURS = 24;
 
     private BookingValidator() {
         // Utility class

@@ -56,7 +56,7 @@ public class EventService {
                 categoryDAO.createCategory(category);
             }
 
-            System.out.println("✅ Event created with " + categories.size() + " categories");
+            System.out.println("Event created with " + categories.size() + " categories");
             return event;
 
         } catch (SQLException e) {
@@ -77,7 +77,7 @@ public class EventService {
 
         try {
             eventDAO.updateEvent(event);
-            System.out.println("✅ Event updated successfully");
+            System.out.println("Event updated successfully");
         } catch (SQLException e) {
             throw new ValidationException("Failed to update event: " + e.getMessage());
         }
@@ -111,7 +111,7 @@ public class EventService {
                 categoryDAO.createCategory(category);
             }
 
-            System.out.println("✅ Event and categories updated successfully");
+            System.out.println("Event and categories updated successfully");
 
         } catch (SQLException e) {
             throw new ValidationException("Failed to update event: " + e.getMessage());
@@ -133,7 +133,7 @@ public class EventService {
             // Delete event
             eventDAO.deleteEvent(eventId);
 
-            System.out.println("✅ Event and categories deleted");
+            System.out.println("Event and categories deleted");
 
         } catch (SQLException e) {
             throw new ValidationException("Failed to delete event: " + e.getMessage());

@@ -41,7 +41,13 @@ public class EventDetailsDialogBuilder {
         Dialog<Void> dialog = new Dialog<>();
         dialog.setTitle("Event Details");
 
-        VBox content = buildDialogContent(event, categories);
+        VBox content = new VBox(0);
+        content.setPrefWidth(700);
+        content.getChildren().addAll(
+            buildHeader(event),
+            buildBody(event, categories)
+        );
+
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
         scrollPane.getStyleClass().add("dialog-scroll-pane");
@@ -50,21 +56,6 @@ public class EventDetailsDialogBuilder {
         configureDialogButtons(dialog, event);
 
         dialog.showAndWait();
-    }
-
-    /**
-     * Builds complete dialog content
-     */
-    private VBox buildDialogContent(Event event, List<TicketCategory> categories) {
-        VBox content = new VBox(0);
-        content.setPrefWidth(700);
-
-        content.getChildren().addAll(
-            buildHeader(event),
-            buildBody(event, categories)
-        );
-
-        return content;
     }
 
     /**
@@ -135,12 +126,9 @@ public class EventDetailsDialogBuilder {
      * Adds an info row to the grid
      */
     private void addInfoRow(GridPane grid, int row, String icon, String label, String value) {
-        HBox iconBox = new HBox();
-        iconBox.setAlignment(Pos.CENTER_LEFT);
-        iconBox.setPrefWidth(40);
         Label iconLabel = new Label(icon);
         iconLabel.getStyleClass().add("event-details-info-icon");
-        iconBox.getChildren().add(iconLabel);
+        iconLabel.setPrefWidth(40);
 
         Label labelText = new Label(label);
         labelText.getStyleClass().add("event-details-info-label");
@@ -150,7 +138,7 @@ public class EventDetailsDialogBuilder {
         valueText.getStyleClass().add("event-details-info-value");
         valueText.setWrapText(true);
 
-        grid.add(iconBox, 0, row);
+        grid.add(iconLabel, 0, row);
         grid.add(labelText, 1, row);
         grid.add(valueText, 2, row);
     }
@@ -220,9 +208,8 @@ public class EventDetailsDialogBuilder {
         catName.setFont(Font.font("System", FontWeight.BOLD, 16));
         catName.getStyleClass().add("category-name");
 
-        int soldSeats = cat.getTotalSeats() - cat.getAvailableSeats();
         double occupancy = cat.getTotalSeats() > 0 ?
-                (double) soldSeats / cat.getTotalSeats() * 100 : 0;
+                (double) (cat.getTotalSeats() - cat.getAvailableSeats()) / cat.getTotalSeats() : 0;
 
         Label seatsInfo = new Label(
                 String.format("%d / %d seats available", cat.getAvailableSeats(), cat.getTotalSeats())
@@ -260,18 +247,13 @@ public class EventDetailsDialogBuilder {
      * Configures dialog buttons
      */
     private void configureDialogButtons(Dialog<Void> dialog, Event event) {
-        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.CLOSE);
-
         ButtonType bookButtonType = new ButtonType("🎫 Book Now", ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().add(0, bookButtonType);
+        dialog.getDialogPane().getButtonTypes().addAll(bookButtonType, ButtonType.CLOSE);
 
-        Button closeButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.CLOSE);
-        closeButton.getStyleClass().add("dialog-close-button");
-
-        Button bookButton = (Button) dialog.getDialogPane().lookupButton(bookButtonType);
-        if (bookButton != null) {
-            bookButton.getStyleClass().add("dialog-book-button");
-        }
+        ((Button) dialog.getDialogPane().lookupButton(ButtonType.CLOSE))
+                .getStyleClass().add("dialog-close-button");
+        ((Button) dialog.getDialogPane().lookupButton(bookButtonType))
+                .getStyleClass().add("dialog-book-button");
 
         dialog.setResultConverter(buttonType -> {
             if (buttonType == bookButtonType && onBookAction != null) {

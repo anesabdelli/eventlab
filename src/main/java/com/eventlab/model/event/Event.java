@@ -5,8 +5,9 @@ import java.time.LocalTime;
 
 /**
  * Represents an event in the system
+ * Implements IEvent interface
  */
-public class Event {
+public class Event implements IEvent {
 
     private Long eventId;
     private String title;

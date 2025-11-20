@@ -96,16 +96,7 @@ public class EventStyleHelper {
         return String.format(
             "-fx-background-color: linear-gradient(to right, %s, %s);",
             baseColor,
-            adjustBrightness(baseColor, 1.2)
+            baseColor
         );
-    }
-
-    /**
-     * Adjusts color brightness (simplified version)
-     */
-    private static String adjustBrightness(String hex, double factor) {
-        // For now, just return the same color
-        // Could be enhanced with actual color manipulation
-        return hex;
     }
 }
