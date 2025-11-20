@@ -1,7 +1,7 @@
 package com.eventlab.controller;
 
 import com.eventlab.exception.ValidationException;
-import com.eventlab.model.event.Event;
+import com.eventlab.model.event.IEvent;
 import com.eventlab.model.category.TicketCategory;
 import com.eventlab.service.EventService;
 import com.eventlab.util.SessionManager;
@@ -11,8 +11,6 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
@@ -36,7 +34,7 @@ public class ManageEventsController {
     private final EventService eventService;
     private final SessionManager sessionManager;
     private final ManageEventCardBuilder cardBuilder;
-    private ObservableList<Event> eventsList;
+    private ObservableList<IEvent> eventsList;
 
     public ManageEventsController() {
         this.eventService = new EventService();
@@ -68,7 +66,7 @@ public class ManageEventsController {
                 return;
             }
 
-            List<Event> events = eventService.getEventsByOrganizer(organizerId);
+            List<IEvent> events = eventService.getEventsByOrganizer(organizerId);
             eventsList.setAll(events);
             displayEventsAsCards(events);
 
@@ -86,7 +84,7 @@ public class ManageEventsController {
     /**
      * Displays events as interactive cards in the FlowPane
      */
-    private void displayEventsAsCards(List<Event> events) {
+    private void displayEventsAsCards(List<IEvent> events) {
         eventsContainer.getChildren().clear();
 
         if (events.isEmpty()) {
@@ -94,7 +92,7 @@ public class ManageEventsController {
             return;
         }
 
-        for (Event event : events) {
+        for (IEvent event : events) {
             VBox card = cardBuilder.buildEventCard(event);
             eventsContainer.getChildren().add(card);
         }
@@ -102,7 +100,7 @@ public class ManageEventsController {
 
 
 
-    private void handleEditEvent(Event event) {
+    private void handleEditEvent(IEvent event) {
         try {
             FXMLLoader loader = new FXMLLoader(
                     getClass().getResource("/fxml/edit-event.fxml")
@@ -121,7 +119,7 @@ public class ManageEventsController {
         }
     }
 
-    private void showCategoriesDialog(Event event) {
+    private void showCategoriesDialog(IEvent event) {
         try {
             List<TicketCategory> categories = eventService.getCategoriesByEvent(event.getEventId());
 
@@ -162,7 +160,7 @@ public class ManageEventsController {
         }
     }
 
-    private void handleDelete(Event event) {
+    private void handleDelete(IEvent event) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Delete Event");
         alert.setHeaderText("Delete \"" + event.getTitle() + "\"?");
@@ -199,9 +197,9 @@ public class ManageEventsController {
 
         try {
             Long organizerId = sessionManager.getCurrentUserId();
-            List<Event> allEvents = eventService.getEventsByOrganizer(organizerId);
+            List<IEvent> allEvents = eventService.getEventsByOrganizer(organizerId);
 
-            List<Event> filtered = allEvents.stream()
+            List<IEvent> filtered = allEvents.stream()
                     .filter(event ->
                             event.getTitle().toLowerCase().contains(keyword.toLowerCase()) ||
                                     event.getArtist().toLowerCase().contains(keyword.toLowerCase()) ||

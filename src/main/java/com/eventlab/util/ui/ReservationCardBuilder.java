@@ -4,6 +4,7 @@ import com.eventlab.model.booking.Booking;
 import com.eventlab.model.booking.Status;
 import com.eventlab.model.category.TicketCategory;
 import com.eventlab.model.event.Event;
+import com.eventlab.model.event.IEvent;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
@@ -23,16 +24,16 @@ public class ReservationCardBuilder {
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
     private static final DateTimeFormatter DATETIME_FORMATTER = DateTimeFormatter.ofPattern("MMM dd, yyyy HH:mm");
 
-    private BiConsumer<Booking, Event> onCancel;
+    private BiConsumer<Booking, IEvent> onCancel;
 
-    public void setOnCancel(BiConsumer<Booking, Event> onCancel) {
+    public void setOnCancel(BiConsumer<Booking, IEvent> onCancel) {
         this.onCancel = onCancel;
     }
 
     /**
      * Creates a full booking card with event info, details, and actions
      */
-    public VBox buildBookingCard(Booking booking, Event event, TicketCategory category) {
+    public VBox buildBookingCard(Booking booking, IEvent event, TicketCategory category) {
         VBox card = new VBox(15);
         card.setPadding(new Insets(20));
         card.getStyleClass().add("event-card");
@@ -91,7 +92,7 @@ public class ReservationCardBuilder {
     /**
      * Creates event information section
      */
-    private VBox createEventInfo(Event event) {
+    private VBox createEventInfo(IEvent event) {
         VBox eventInfo = new VBox(8);
 
         Label eventTitle = new Label(event.getTitle());
@@ -172,7 +173,7 @@ public class ReservationCardBuilder {
     /**
      * Creates action buttons section
      */
-    private HBox createActions(Booking booking, Event event) {
+    private HBox createActions(Booking booking, IEvent event) {
         HBox actions = new HBox(15);
         actions.setAlignment(Pos.CENTER_RIGHT);
 

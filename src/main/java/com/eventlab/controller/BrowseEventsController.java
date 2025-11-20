@@ -1,7 +1,7 @@
 package com.eventlab.controller;
 
 import com.eventlab.exception.ValidationException;
-import com.eventlab.model.event.Event;
+import com.eventlab.model.event.IEvent;
 import com.eventlab.service.EventService;
 import com.eventlab.util.EventFilterService;
 import com.eventlab.util.EventFilterService.FilterCriteria;
@@ -41,7 +41,7 @@ public class BrowseEventsController {
     private final EventFilterService filterService;
     private final EventCardBuilder cardBuilder;
     private final EventDetailsDialogBuilder detailsBuilder;
-    private final ObservableList<Event> eventsList;
+    private final ObservableList<IEvent> eventsList;
 
     public BrowseEventsController() {
         this.eventService = new EventService();
@@ -64,7 +64,7 @@ public class BrowseEventsController {
 
     private void loadAllEvents() {
         try {
-            List<Event> events = eventService.getAllEvents();
+            List<IEvent> events = eventService.getAllEvents();
             eventsList.setAll(events);
             displayEventsAsCards(events);
             updateStatus(events.size() + " event(s) available");
@@ -95,7 +95,7 @@ public class BrowseEventsController {
     /**
      * Displays events as full-width cards
      */
-    private void displayEventsAsCards(List<Event> events) {
+    private void displayEventsAsCards(List<IEvent> events) {
         eventsContainer.getChildren().clear();
 
         if (events.isEmpty()) {
@@ -103,7 +103,7 @@ public class BrowseEventsController {
             return;
         }
 
-        for (Event event : events) {
+        for (IEvent event : events) {
             eventsContainer.getChildren().add(cardBuilder.buildEventCard(event));
         }
     }
@@ -113,7 +113,7 @@ public class BrowseEventsController {
         String keyword = searchField.getText();
 
         try {
-            List<Event> events = filterService.searchEvents(keyword);
+            List<IEvent> events = filterService.searchEvents(keyword);
             displayEventsAsCards(events);
             updateStatus(keyword.trim().isEmpty() 
                 ? events.size() + " event(s) available"
@@ -132,7 +132,7 @@ public class BrowseEventsController {
                 return;
             }
 
-            List<Event> events = filterService.applyFilters(criteria);
+            List<IEvent> events = filterService.applyFilters(criteria);
             displayEventsAsCards(events);
             updateStatus(events.size() + " event(s) match filters");
 
@@ -188,7 +188,7 @@ public class BrowseEventsController {
     /**
      * Opens the booking dialog for the selected event
      */
-    private void openBookingDialog(Event event) {
+    private void openBookingDialog(IEvent event) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/Booking.fxml"));
             Stage stage = new Stage();
@@ -214,7 +214,7 @@ public class BrowseEventsController {
     /**
      * Shows event details dialog
      */
-    private void showEventDetails(Event event) {
+    private void showEventDetails(IEvent event) {
         try {
             detailsBuilder.showEventDetails(event);
         } catch (ValidationException e) {

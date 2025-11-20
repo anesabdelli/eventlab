@@ -2,7 +2,7 @@ package com.eventlab.controller;
 
 import com.eventlab.model.booking.Booking;
 import com.eventlab.model.category.TicketCategory;
-import com.eventlab.model.event.Event;
+import com.eventlab.model.event.IEvent;
 import com.eventlab.service.BookingService;
 import com.eventlab.service.EventService;
 import com.eventlab.util.SessionManager;
@@ -32,7 +32,7 @@ public class BookingController {
     private final BookingService bookingService = new BookingService();
     private final SessionManager sessionManager = SessionManager.getInstance();
 
-    private Event event;
+    private IEvent event;
 
     @FXML
     public void initialize() {
@@ -73,7 +73,7 @@ public class BookingController {
     /**
      * Sets the event to book
      */
-    public void setEvent(Event event) {
+    public void setEvent(IEvent event) {
         this.event = event;
         this.titleLabel.setText(event.getTitle());
 

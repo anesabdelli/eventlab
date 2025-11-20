@@ -2,6 +2,7 @@ package com.eventlab.util.ui;
 
 import com.eventlab.exception.ValidationException;
 import com.eventlab.model.event.Event;
+import com.eventlab.model.event.IEvent;
 import com.eventlab.model.category.TicketCategory;
 import com.eventlab.service.EventService;
 import javafx.geometry.Insets;
@@ -23,25 +24,25 @@ import java.util.function.Consumer;
 public class EventCardBuilder {
 
     private final EventService eventService;
-    private Consumer<Event> onBookAction;
-    private Consumer<Event> onDetailsAction;
+    private Consumer<IEvent> onBookAction;
+    private Consumer<IEvent> onDetailsAction;
 
     public EventCardBuilder(EventService eventService) {
         this.eventService = eventService;
     }
 
-    public void setOnBookAction(Consumer<Event> onBookAction) {
+    public void setOnBookAction(Consumer<IEvent> onBookAction) {
         this.onBookAction = onBookAction;
     }
 
-    public void setOnDetailsAction(Consumer<Event> onDetailsAction) {
+    public void setOnDetailsAction(Consumer<IEvent> onDetailsAction) {
         this.onDetailsAction = onDetailsAction;
     }
 
     /**
      * Creates a full-width card for an event
      */
-    public HBox buildEventCard(Event event) {
+    public HBox buildEventCard(IEvent event) {
         HBox card = new HBox(20);
         card.setAlignment(Pos.CENTER_LEFT);
         card.setPadding(new Insets(20));
@@ -65,7 +66,7 @@ public class EventCardBuilder {
     /**
      * Creates left section with event info
      */
-    private VBox createLeftSection(Event event) {
+    private VBox createLeftSection(IEvent event) {
         VBox leftSection = new VBox(10);
         HBox.setHgrow(leftSection, Priority.ALWAYS);
 
@@ -81,7 +82,7 @@ public class EventCardBuilder {
     /**
      * Creates header row with type badge and title
      */
-    private HBox createHeaderRow(Event event) {
+    private HBox createHeaderRow(IEvent event) {
         HBox headerRow = new HBox(12);
         headerRow.setAlignment(Pos.CENTER_LEFT);
 
@@ -100,7 +101,7 @@ public class EventCardBuilder {
     /**
      * Creates artist label
      */
-    private Label createArtistLabel(Event event) {
+    private Label createArtistLabel(IEvent event) {
         Label artist = new Label("🎤 " + event.getArtist());
         artist.getStyleClass().add("event-artist");
         return artist;
@@ -109,7 +110,7 @@ public class EventCardBuilder {
     /**
      * Creates info row with date, time, location
      */
-    private HBox createInfoRow(Event event) {
+    private HBox createInfoRow(IEvent event) {
         HBox infoRow = new HBox(25);
         infoRow.setAlignment(Pos.CENTER_LEFT);
 
@@ -131,7 +132,7 @@ public class EventCardBuilder {
     /**
      * Creates right section with price, availability, and buttons
      */
-    private VBox createRightSection(Event event) {
+    private VBox createRightSection(IEvent event) {
         VBox rightSection = new VBox(12);
         rightSection.setAlignment(Pos.CENTER_RIGHT);
         rightSection.setPrefWidth(250);
@@ -220,7 +221,7 @@ public class EventCardBuilder {
     /**
      * Creates book now button
      */
-    private Button createBookButton(Event event) {
+    private Button createBookButton(IEvent event) {
         Button bookBtn = new Button("🎫 Book Now");
         bookBtn.getStyleClass().add("book-now-button");
         bookBtn.setOnAction(e -> {
@@ -234,7 +235,7 @@ public class EventCardBuilder {
     /**
      * Creates view details button
      */
-    private Button createDetailsButton(Event event) {
+    private Button createDetailsButton(IEvent event) {
         Button detailsBtn = new Button("View Details →");
         detailsBtn.getStyleClass().add("view-details-button");
         detailsBtn.setOnAction(e -> {

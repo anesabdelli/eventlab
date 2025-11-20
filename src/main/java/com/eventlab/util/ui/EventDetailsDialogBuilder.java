@@ -2,6 +2,7 @@ package com.eventlab.util.ui;
 
 import com.eventlab.exception.ValidationException;
 import com.eventlab.model.event.Event;
+import com.eventlab.model.event.IEvent;
 import com.eventlab.model.category.TicketCategory;
 import com.eventlab.service.EventService;
 import javafx.geometry.Insets;
@@ -22,20 +23,20 @@ import java.util.function.Consumer;
 public class EventDetailsDialogBuilder {
 
     private final EventService eventService;
-    private Consumer<Event> onBookAction;
+    private Consumer<IEvent> onBookAction;
 
     public EventDetailsDialogBuilder(EventService eventService) {
         this.eventService = eventService;
     }
 
-    public void setOnBookAction(Consumer<Event> onBookAction) {
+    public void setOnBookAction(Consumer<IEvent> onBookAction) {
         this.onBookAction = onBookAction;
     }
 
     /**
      * Builds and shows event details dialog
      */
-    public void showEventDetails(Event event) throws ValidationException {
+    public void showEventDetails(IEvent event) throws ValidationException {
         List<TicketCategory> categories = eventService.getCategoriesByEvent(event.getEventId());
 
         Dialog<Void> dialog = new Dialog<>();
@@ -61,7 +62,7 @@ public class EventDetailsDialogBuilder {
     /**
      * Builds dialog header section
      */
-    private VBox buildHeader(Event event) {
+    private VBox buildHeader(IEvent event) {
         VBox header = new VBox(15);
         header.setPadding(new Insets(30, 40, 30, 40));
         header.setStyle(EventStyleHelper.createHeaderGradient(
@@ -86,7 +87,7 @@ public class EventDetailsDialogBuilder {
     /**
      * Builds dialog body section
      */
-    private VBox buildBody(Event event, List<TicketCategory> categories) {
+    private VBox buildBody(IEvent event, List<TicketCategory> categories) {
         VBox body = new VBox(25);
         body.setPadding(new Insets(30, 40, 30, 40));
 
@@ -106,7 +107,7 @@ public class EventDetailsDialogBuilder {
     /**
      * Builds event information grid
      */
-    private GridPane buildInfoGrid(Event event) {
+    private GridPane buildInfoGrid(IEvent event) {
         GridPane infoGrid = new GridPane();
         infoGrid.setHgap(30);
         infoGrid.setVgap(18);
@@ -246,7 +247,7 @@ public class EventDetailsDialogBuilder {
     /**
      * Configures dialog buttons
      */
-    private void configureDialogButtons(Dialog<Void> dialog, Event event) {
+    private void configureDialogButtons(Dialog<Void> dialog, IEvent event) {
         ButtonType bookButtonType = new ButtonType("🎫 Book Now", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(bookButtonType, ButtonType.CLOSE);
 

@@ -1,7 +1,7 @@
 package com.eventlab.controller;
 
 import com.eventlab.exception.ValidationException;
-import com.eventlab.model.event.Event;
+import com.eventlab.model.event.IEvent;
 import com.eventlab.model.category.TicketCategory;
 import com.eventlab.service.EventService;
 import javafx.fxml.FXML;
@@ -33,7 +33,7 @@ public class EditEventController extends BaseEventFormController {
     @FXML private Button cancelButton;
 
     private final EventService eventService;
-    private Event currentEvent;
+    private IEvent currentEvent;
     private Runnable onSaveCallback;
 
     public EditEventController() {
@@ -51,7 +51,7 @@ public class EditEventController extends BaseEventFormController {
         }
     }
 
-    public void setEvent(Event event) {
+    public void setEvent(IEvent event) {
         this.currentEvent = event;
         populateFields();
     }

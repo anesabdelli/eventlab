@@ -2,6 +2,7 @@ package com.eventlab.util.ui;
 
 import com.eventlab.exception.ValidationException;
 import com.eventlab.model.event.Event;
+import com.eventlab.model.event.IEvent;
 import com.eventlab.model.category.TicketCategory;
 import com.eventlab.service.EventService;
 import com.eventlab.util.EventStatsCalculator;
@@ -23,30 +24,30 @@ import java.util.function.Consumer;
 public class ManageEventCardBuilder {
 
     private final EventService eventService;
-    private Consumer<Event> onViewCategories;
-    private Consumer<Event> onEdit;
-    private Consumer<Event> onDelete;
+    private Consumer<IEvent> onViewCategories;
+    private Consumer<IEvent> onEdit;
+    private Consumer<IEvent> onDelete;
 
     public ManageEventCardBuilder(EventService eventService) {
         this.eventService = eventService;
     }
 
-    public void setOnViewCategories(Consumer<Event> onViewCategories) {
+    public void setOnViewCategories(Consumer<IEvent> onViewCategories) {
         this.onViewCategories = onViewCategories;
     }
 
-    public void setOnEdit(Consumer<Event> onEdit) {
+    public void setOnEdit(Consumer<IEvent> onEdit) {
         this.onEdit = onEdit;
     }
 
-    public void setOnDelete(Consumer<Event> onDelete) {
+    public void setOnDelete(Consumer<IEvent> onDelete) {
         this.onDelete = onDelete;
     }
 
     /**
      * Creates a management card for an event with statistics and actions
      */
-    public VBox buildEventCard(Event event) {
+    public VBox buildEventCard(IEvent event) {
         VBox card = new VBox(12);
         card.setPrefWidth(340);
         card.setMinHeight(320);
@@ -83,7 +84,7 @@ public class ManageEventCardBuilder {
     /**
      * Creates header with Event ID and Type Badge
      */
-    private HBox createHeader(Event event) {
+    private HBox createHeader(IEvent event) {
         HBox header = new HBox(10);
         header.setAlignment(Pos.CENTER_LEFT);
 
@@ -108,7 +109,7 @@ public class ManageEventCardBuilder {
     /**
      * Creates title label
      */
-    private Label createTitle(Event event) {
+    private Label createTitle(IEvent event) {
         Label title = new Label(event.getTitle());
         title.setFont(Font.font("System", FontWeight.BOLD, 18));
         title.getStyleClass().add("manage-event-title");
@@ -120,7 +121,7 @@ public class ManageEventCardBuilder {
     /**
      * Creates artist label
      */
-    private Label createArtist(Event event) {
+    private Label createArtist(IEvent event) {
         Label artist = new Label("🎤 " + event.getArtist());
         artist.getStyleClass().add("manage-event-artist");
         artist.setWrapText(true);
@@ -130,7 +131,7 @@ public class ManageEventCardBuilder {
     /**
      * Creates date and time label
      */
-    private Label createDateTime(Event event) {
+    private Label createDateTime(IEvent event) {
         String dateStr = event.getEventDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
         String timeStr = event.getEventTime().format(DateTimeFormatter.ofPattern("HH:mm"));
         Label dateTime = new Label("📅 " + dateStr + " • ⏰ " + timeStr);
@@ -141,7 +142,7 @@ public class ManageEventCardBuilder {
     /**
      * Creates location label
      */
-    private Label createLocation(Event event) {
+    private Label createLocation(IEvent event) {
         Label location = new Label("📍 " + event.getCity());
         location.getStyleClass().add("manage-event-location");
         return location;
@@ -202,7 +203,7 @@ public class ManageEventCardBuilder {
     /**
      * Creates action buttons
      */
-    private HBox createActionButtons(Event event) {
+    private HBox createActionButtons(IEvent event) {
         HBox actionButtons = new HBox(8);
         actionButtons.setAlignment(Pos.CENTER);
 

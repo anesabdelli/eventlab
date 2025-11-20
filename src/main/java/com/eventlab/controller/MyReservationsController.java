@@ -3,7 +3,7 @@ package com.eventlab.controller;
 import com.eventlab.exception.ReservationException;
 import com.eventlab.model.booking.Booking;
 import com.eventlab.model.category.TicketCategory;
-import com.eventlab.model.event.Event;
+import com.eventlab.model.event.IEvent;
 import com.eventlab.model.user.Client;
 import com.eventlab.service.BookingService;
 import com.eventlab.service.EventService;
@@ -76,7 +76,7 @@ public class MyReservationsController {
 
         for (Booking booking : bookings) {
             try {
-                Event event = eventService.getEventById(booking.getEventId());
+                IEvent event = eventService.getEventById(booking.getEventId());
                 TicketCategory category = eventService.getCategoryById(booking.getCategoryId());
                 
                 if (event != null && category != null) {
@@ -91,7 +91,7 @@ public class MyReservationsController {
 
 
 
-    private void handleCancelBooking(Booking booking, Event event) {
+    private void handleCancelBooking(Booking booking, IEvent event) {
         try {
             // Check if cancellation is allowed
             if (!BookingValidator.canCancelBooking(event)) {

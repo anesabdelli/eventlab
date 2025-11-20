@@ -2,6 +2,7 @@ package com.eventlab.dao;
 
 import com.eventlab.config.DBConnection;
 import com.eventlab.model.event.Event;
+import com.eventlab.model.event.IEvent;
 
 import java.sql.*;
 import java.time.LocalDate;
@@ -16,7 +17,7 @@ public class EventDAO {
     /**
      * Creates a new event in the database
      */
-    public Event createEvent(Event event) throws SQLException {
+    public IEvent createEvent(IEvent event) throws SQLException {
         String sql = "INSERT INTO EVENT (title, artist, event_date, time, address, city, " +
                 "latitude, longitude, description, type, user_id) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -56,9 +57,9 @@ public class EventDAO {
     /**
      * Gets all events
      */
-    public List<Event> getAllEvents() throws SQLException {
+    public List<IEvent> getAllEvents() throws SQLException {
         String sql = "SELECT * FROM EVENT ORDER BY event_date DESC";
-        List<Event> events = new ArrayList<>();
+        List<IEvent> events = new ArrayList<>();
 
         try (Connection conn = DBConnection.getConnection();
              Statement stmt = conn.createStatement();
@@ -75,9 +76,9 @@ public class EventDAO {
     /**
      * Gets events by organizer ID (user_id)
      */
-    public List<Event> getEventsByOrganizer(Long organizerId) throws SQLException {
+    public List<IEvent> getEventsByOrganizer(Long organizerId) throws SQLException {
         String sql = "SELECT * FROM EVENT WHERE user_id = ? ORDER BY event_date DESC";
-        List<Event> events = new ArrayList<>();
+        List<IEvent> events = new ArrayList<>();
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -97,7 +98,7 @@ public class EventDAO {
     /**
      * Gets event by ID
      */
-    public Event getEventById(Long eventId) throws SQLException {
+    public IEvent getEventById(Long eventId) throws SQLException {
         String sql = "SELECT * FROM EVENT WHERE event_id = ?";
 
         try (Connection conn = DBConnection.getConnection();
@@ -118,7 +119,7 @@ public class EventDAO {
     /**
      * Updates an existing event
      */
-    public void updateEvent(Event event) throws SQLException {
+    public void updateEvent(IEvent event) throws SQLException {
         String sql = "UPDATE EVENT SET title = ?, artist = ?, event_date = ?, time = ?, " +
                 "address = ?, city = ?, latitude = ?, longitude = ?, description = ?, type = ? " +
                 "WHERE event_id = ?";
@@ -159,14 +160,14 @@ public class EventDAO {
     /**
      * Searches events by keyword
      */
-    public List<Event> searchEvents(String keyword) throws SQLException {
+    public List<IEvent> searchEvents(String keyword) throws SQLException {
         String sql = "SELECT * FROM EVENT WHERE " +
                 "LOWER(title) LIKE ? OR " +
                 "LOWER(artist) LIKE ? OR " +
                 "LOWER(city) LIKE ? " +
                 "ORDER BY event_date DESC";
 
-        List<Event> events = new ArrayList<>();
+        List<IEvent> events = new ArrayList<>();
         String searchPattern = "%" + keyword.toLowerCase() + "%";
 
         try (Connection conn = DBConnection.getConnection();
@@ -189,9 +190,9 @@ public class EventDAO {
     /**
      * Filters events by city
      */
-    public List<Event> filterByCity(String city) throws SQLException {
+    public List<IEvent> filterByCity(String city) throws SQLException {
         String sql = "SELECT * FROM EVENT WHERE LOWER(city) = ? ORDER BY event_date DESC";
-        List<Event> events = new ArrayList<>();
+        List<IEvent> events = new ArrayList<>();
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -211,9 +212,9 @@ public class EventDAO {
     /**
      * Filters events by date range
      */
-    public List<Event> filterByDateRange(LocalDate startDate, LocalDate endDate) throws SQLException {
+    public List<IEvent> filterByDateRange(LocalDate startDate, LocalDate endDate) throws SQLException {
         String sql = "SELECT * FROM EVENT WHERE event_date BETWEEN ? AND ? ORDER BY event_date ASC";
-        List<Event> events = new ArrayList<>();
+        List<IEvent> events = new ArrayList<>();
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -253,7 +254,7 @@ public class EventDAO {
     /**
      * Extracts Event object from ResultSet
      */
-    private Event extractEventFromResultSet(ResultSet rs) throws SQLException {
+    private IEvent extractEventFromResultSet(ResultSet rs) throws SQLException {
         Event event = new Event();
         event.setEventId(rs.getLong("event_id"));
         event.setTitle(rs.getString("title"));

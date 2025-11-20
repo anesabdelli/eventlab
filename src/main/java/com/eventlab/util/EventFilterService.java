@@ -1,7 +1,7 @@
 package com.eventlab.util;
 
 import com.eventlab.exception.ValidationException;
-import com.eventlab.model.event.Event;
+import com.eventlab.model.event.IEvent;
 import com.eventlab.service.EventService;
 
 import java.time.LocalDate;
@@ -22,8 +22,8 @@ public class EventFilterService {
     /**
      * Applies all filters to get filtered event list
      */
-    public List<Event> applyFilters(FilterCriteria criteria) throws ValidationException {
-        List<Event> events = eventService.getAllEvents();
+    public List<IEvent> applyFilters(FilterCriteria criteria) throws ValidationException {
+        List<IEvent> events = eventService.getAllEvents();
 
         // Apply city filter
         if (criteria.getCity() != null && !criteria.getCity().equals("All Cities")) {
@@ -95,7 +95,7 @@ public class EventFilterService {
     /**
      * Searches events by keyword
      */
-    public List<Event> searchEvents(String keyword) throws ValidationException {
+    public List<IEvent> searchEvents(String keyword) throws ValidationException {
         if (keyword == null || keyword.trim().isEmpty()) {
             return eventService.getAllEvents();
         }

@@ -1,6 +1,6 @@
 package com.eventlab.util;
 
-import com.eventlab.model.event.Event;
+import com.eventlab.model.event.IEvent;
 
 import java.time.LocalDateTime;
 import java.time.Duration;
@@ -22,7 +22,7 @@ public class BookingValidator {
      * @param event The event to check
      * @return true if cancellation is allowed, false otherwise
      */
-    public static boolean canCancelBooking(Event event) {
+    public static boolean canCancelBooking(IEvent event) {
         LocalDateTime eventDateTime = LocalDateTime.of(event.getEventDate(), event.getEventTime());
         LocalDateTime now = LocalDateTime.now();
         long hoursUntilEvent = Duration.between(now, eventDateTime).toHours();
@@ -35,7 +35,7 @@ public class BookingValidator {
      * @param event The event to check
      * @return hours until event starts
      */
-    public static long getHoursUntilEvent(Event event) {
+    public static long getHoursUntilEvent(IEvent event) {
         LocalDateTime eventDateTime = LocalDateTime.of(event.getEventDate(), event.getEventTime());
         LocalDateTime now = LocalDateTime.now();
         return Duration.between(now, eventDateTime).toHours();
@@ -54,7 +54,7 @@ public class BookingValidator {
      * @param event The event to check
      * @return true if event is in the past
      */
-    public static boolean hasEventPassed(Event event) {
+    public static boolean hasEventPassed(IEvent event) {
         LocalDateTime eventDateTime = LocalDateTime.of(event.getEventDate(), event.getEventTime());
         return LocalDateTime.now().isAfter(eventDateTime);
     }

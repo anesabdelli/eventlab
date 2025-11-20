@@ -4,6 +4,7 @@ import com.eventlab.dao.EventDAO;
 import com.eventlab.dao.CategoryDAO;
 import com.eventlab.exception.ValidationException;
 import com.eventlab.model.event.Event;
+import com.eventlab.model.event.IEvent;
 import com.eventlab.model.category.TicketCategory;
 
 
@@ -30,7 +31,7 @@ public class EventService {
     /**
      * Creates a new event with ticket categories
      */
-    public Event createEventWithCategories(String title, String artist, LocalDate eventDate,
+    public IEvent createEventWithCategories(String title, String artist, LocalDate eventDate,
                                            LocalTime eventTime, String address, String city,
                                            String description, String type, Long organizerId,
                                            List<TicketCategory> categories) throws ValidationException {
@@ -45,7 +46,7 @@ public class EventService {
 
         try {
             // Create event (latitude and longitude set to default Paris coordinates)
-            Event event = new Event(title, artist, eventDate, eventTime, address, city,
+            IEvent event = new Event(title, artist, eventDate, eventTime, address, city,
                     48.8566, 2.3522, description, type, organizerId);
 
             event = eventDAO.createEvent(event);
@@ -67,7 +68,7 @@ public class EventService {
     /**
      * Updates an existing event (without categories)
      */
-    public void updateEvent(Event event) throws ValidationException {
+    public void updateEvent(IEvent event) throws ValidationException {
         if (event.getEventId() == null) {
             throw new ValidationException("Event ID is required for update");
         }
@@ -86,7 +87,7 @@ public class EventService {
     /**
      * Updates event with new categories
      */
-    public void updateEventWithCategories(Event event, List<TicketCategory> categories) throws ValidationException {
+    public void updateEventWithCategories(IEvent event, List<TicketCategory> categories) throws ValidationException {
         if (event.getEventId() == null) {
             throw new ValidationException("Event ID is required for update");
         }
@@ -143,7 +144,7 @@ public class EventService {
     /**
      * Gets all events
      */
-    public List<Event> getAllEvents() throws ValidationException {
+    public List<IEvent> getAllEvents() throws ValidationException {
         try {
             return eventDAO.getAllEvents();
         } catch (SQLException e) {
@@ -154,13 +155,13 @@ public class EventService {
     /**
      * Gets event by ID
      */
-    public Event getEventById(Long eventId) throws ValidationException {
+    public IEvent getEventById(Long eventId) throws ValidationException {
         if (eventId == null) {
             throw new ValidationException("Event ID is required");
         }
 
         try {
-            Event event = eventDAO.getEventById(eventId);
+            IEvent event = eventDAO.getEventById(eventId);
             if (event == null) {
                 throw new ValidationException("Event not found");
             }
@@ -173,7 +174,7 @@ public class EventService {
     /**
      * Gets all events by organizer
      */
-    public List<Event> getEventsByOrganizer(Long organizerId) throws ValidationException {
+    public List<IEvent> getEventsByOrganizer(Long organizerId) throws ValidationException {
         if (organizerId == null) {
             throw new ValidationException("Organizer ID is required");
         }
@@ -222,7 +223,7 @@ public class EventService {
     /**
      * Searches events by keyword
      */
-    public List<Event> searchEvents(String keyword) throws ValidationException {
+    public List<IEvent> searchEvents(String keyword) throws ValidationException {
         if (keyword == null || keyword.trim().isEmpty()) {
             return getAllEvents();
         }
@@ -248,7 +249,7 @@ public class EventService {
     /**
      * Filters events by city
      */
-    public List<Event> filterByCity(String city) throws ValidationException {
+    public List<IEvent> filterByCity(String city) throws ValidationException {
         if (city == null || city.trim().isEmpty()) {
             return getAllEvents();
         }
@@ -263,7 +264,7 @@ public class EventService {
     /**
      * Filters events by price range (based on minimum category price)
      */
-    public List<Event> filterByPriceRange(Double minPrice, Double maxPrice) throws ValidationException {
+    public List<IEvent> filterByPriceRange(Double minPrice, Double maxPrice) throws ValidationException {
         if (minPrice == null || maxPrice == null) {
             throw new ValidationException("Min and max price are required");
         }
@@ -278,11 +279,11 @@ public class EventService {
 
         try {
             // Get all events
-            List<Event> allEvents = eventDAO.getAllEvents();
-            List<Event> filtered = new ArrayList<>();
+            List<IEvent> allEvents = eventDAO.getAllEvents();
+            List<IEvent> filtered = new ArrayList<>();
 
             // Filter by checking if any category falls in price range
-            for (Event event : allEvents) {
+            for (IEvent event : allEvents) {
                 List<TicketCategory> categories = categoryDAO.getCategoriesByEvent(event.getEventId());
 
                 boolean hasMatchingCategory = categories.stream()
@@ -303,7 +304,7 @@ public class EventService {
     /**
      * Filters events by date range
      */
-    public List<Event> filterByDateRange(LocalDate startDate, LocalDate endDate) throws ValidationException {
+    public List<IEvent> filterByDateRange(LocalDate startDate, LocalDate endDate) throws ValidationException {
         if (startDate == null || endDate == null) {
             throw new ValidationException("Start and end date are required");
         }
