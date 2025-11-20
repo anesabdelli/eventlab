@@ -6,21 +6,17 @@ import com.eventlab.service.EventService;
 import com.eventlab.util.SessionManager;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Controller for creating events with dynamic ticket categories
+ * Extends BaseEventFormController for shared category management logic
  */
-public class CreateEventController {
+public class CreateEventController extends BaseEventFormController {
 
     @FXML private TextField titleField;
     @FXML private TextField artistField;
@@ -35,7 +31,6 @@ public class CreateEventController {
 
     private final EventService eventService;
     private final SessionManager sessionManager;
-    private final List<CategoryFormRow> categoryRows = new ArrayList<>();
 
     public CreateEventController() {
         this.eventService = new EventService();
@@ -44,23 +39,15 @@ public class CreateEventController {
 
     @FXML
     public void initialize() {
-        System.out.println("🎯 CreateEventController initialized");
-
-        // Setup event types
         if (typeComboBox != null) {
-            typeComboBox.getItems().addAll(
-                    "Concert", "Conference", "Sport", "Theater",
-                    "Festival", "Exhibition", "Workshop", "Other"
-            );
-            typeComboBox.setValue("Concert");
+            typeComboBox.getItems().addAll(EVENT_TYPES);
+            typeComboBox.setValue(DEFAULT_EVENT_TYPE);
         }
 
-        // Clear status
         if (statusLabel != null) {
             statusLabel.setText("");
         }
 
-        // Add initial category
         addCategoryRow();
     }
 
@@ -69,85 +56,7 @@ public class CreateEventController {
      */
     @FXML
     private void addCategoryRow() {
-        VBox categoryBox = new VBox(10);
-        categoryBox.getStyleClass().add("category-box");
-
-        // Header with delete button
-        HBox header = new HBox(10);
-        header.getStyleClass().add("category-header");
-        Label categoryLabel = new Label("Category " + (categoryRows.size() + 1));
-        categoryLabel.getStyleClass().add("category-label");
-
-        Button deleteButton = new Button("🗑️ Delete");
-        deleteButton.getStyleClass().add("category-delete-button");
-        deleteButton.setOnAction(e -> {
-            categoriesContainer.getChildren().remove(categoryBox);
-            categoryRows.removeIf(row -> row.container == categoryBox);
-            updateCategoryLabels();
-        });
-
-        // Don't show delete button if it's the only category
-        if (categoryRows.size() > 0) {
-            header.getChildren().addAll(categoryLabel, deleteButton);
-        } else {
-            header.getChildren().add(categoryLabel);
-        }
-
-        categoryBox.getChildren().add(header);
-
-        // Form fields
-        GridPane grid = new GridPane();
-        grid.setHgap(15);
-        grid.setVgap(10);
-
-        // Category Name
-        Label nameLabel = new Label("Category Name *");
-        nameLabel.getStyleClass().add("category-field-label");
-        TextField nameField = new TextField();
-        nameField.setPromptText("e.g., Standard, VIP");
-        grid.add(nameLabel, 0, 0);
-        grid.add(nameField, 0, 1);
-
-        // Price
-        Label priceLabel = new Label("Price (€) *");
-        priceLabel.getStyleClass().add("category-field-label");
-        TextField priceField = new TextField();
-        priceField.setPromptText("e.g., 50.00");
-        grid.add(priceLabel, 1, 0);
-        grid.add(priceField, 1, 1);
-
-        // Total Seats
-        Label seatsLabel = new Label("Total Seats *");
-        seatsLabel.getStyleClass().add("category-field-label");
-        TextField seatsField = new TextField();
-        seatsField.setPromptText("e.g., 100");
-        grid.add(seatsLabel, 0, 2);
-        grid.add(seatsField, 0, 3);
-
-        categoryBox.getChildren().add(grid);
-
-        // Store reference
-        CategoryFormRow row = new CategoryFormRow(categoryBox, nameField, priceField, seatsField);
-        categoryRows.add(row);
-
-        // Add to container
-        if (categoriesContainer != null) {
-            categoriesContainer.getChildren().add(categoryBox);
-        }
-
-        System.out.println("Category row added (total: " + categoryRows.size() + ")");
-    }
-
-    /**
-     * Updates category labels after deletion
-     */
-    private void updateCategoryLabels() {
-        for (int i = 0; i < categoryRows.size(); i++) {
-            VBox container = categoryRows.get(i).container;
-            HBox header = (HBox) container.getChildren().get(0);
-            Label label = (Label) header.getChildren().get(0);
-            label.setText("Category " + (i + 1));
-        }
+        addCategoryRow(categoriesContainer);
     }
 
     @FXML
@@ -165,39 +74,20 @@ public class CreateEventController {
             String type = typeComboBox.getValue();
             String description = descriptionArea.getText().trim();
 
-            // Parse time
-            LocalTime eventTime;
-            try {
-                eventTime = LocalTime.parse(timeStr, DateTimeFormatter.ofPattern("HH:mm"));
-            } catch (DateTimeParseException e) {
-                showError("Invalid time format. Use HH:MM (e.g., 20:00)");
+            // Validate required fields
+            validateRequiredFields(title, artist, eventDate, address, city);
+
+            // Validate date not in past
+            if (eventDate.isBefore(LocalDate.now())) {
+                showError("Event date cannot be in the past");
                 return;
             }
 
-            // Get categories
-            List<TicketCategory> categories = new ArrayList<>();
-            for (CategoryFormRow row : categoryRows) {
-                String catName = row.nameField.getText().trim();
-                String priceStr = row.priceField.getText().trim();
-                String seatsStr = row.seatsField.getText().trim();
+            // Parse time
+            LocalTime eventTime = parseTime(timeStr);
 
-                if (catName.isEmpty() || priceStr.isEmpty() || seatsStr.isEmpty()) {
-                    showError("All category fields are required");
-                    return;
-                }
-
-                try {
-                    Double price = Double.parseDouble(priceStr);
-                    Integer seats = Integer.parseInt(seatsStr);
-
-                    TicketCategory category = new TicketCategory(null, catName, price, seats, seats);
-                    categories.add(category);
-
-                } catch (NumberFormatException e) {
-                    showError("Invalid price or seats format in category: " + catName);
-                    return;
-                }
-            }
+            // Validate and parse categories
+            List<TicketCategory> categories = validateAndParseCategories();
 
             // Get organizer ID
             Long organizerId = sessionManager.getCurrentUserId();
@@ -215,6 +105,8 @@ public class CreateEventController {
             showSuccess("Event created successfully with " + categories.size() + " categories!");
             clearForm();
 
+        } catch (IllegalArgumentException e) {
+            showError(e.getMessage());
         } catch (ValidationException e) {
             showError(e.getMessage());
         }
@@ -233,7 +125,7 @@ public class CreateEventController {
         timeField.clear();
         addressField.clear();
         cityField.clear();
-        typeComboBox.setValue("Concert");
+        typeComboBox.setValue(DEFAULT_EVENT_TYPE);
         descriptionArea.clear();
 
         // Clear categories and add one default
@@ -256,22 +148,5 @@ public class CreateEventController {
 
     private void clearStatus() {
         statusLabel.setText("");
-    }
-
-    /**
-     * Inner class to hold category form fields
-     */
-    private static class CategoryFormRow {
-        VBox container;
-        TextField nameField;
-        TextField priceField;
-        TextField seatsField;
-
-        CategoryFormRow(VBox container, TextField nameField, TextField priceField, TextField seatsField) {
-            this.container = container;
-            this.nameField = nameField;
-            this.priceField = priceField;
-            this.seatsField = seatsField;
-        }
     }
 }

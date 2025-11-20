@@ -121,7 +121,7 @@ public class SessionManager {
     public void updateCurrentUser(User user) {
         if (currentUser != null && currentUser.getUserId().equals(user.getUserId())) {
             this.currentUser = user;
-            System.out.println("🔄 User session updated");
+            System.out.println("User session updated");
         }
     }
 }

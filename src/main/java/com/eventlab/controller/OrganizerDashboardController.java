@@ -2,10 +2,9 @@ package com.eventlab.controller;
 
 import com.eventlab.model.user.Organizer;
 import com.eventlab.service.AuthService;
+import com.eventlab.util.NavigationHelper;
 import com.eventlab.util.SessionManager;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
@@ -74,11 +73,7 @@ public class OrganizerDashboardController {
 
                 try {
                     Stage stage = (Stage) logoutButton.getScene().getWindow();
-                    FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/auth.fxml"));
-                    Scene scene = new Scene(loader.load());
-                    scene.getStylesheets().add(getClass().getResource("/css/style.css").toExternalForm());
-                    stage.setScene(scene);
-                    stage.setTitle("EventLab - Login");
+                    NavigationHelper.navigateTo(stage, "/fxml/auth.fxml", "EventLab - Login");
                 } catch (IOException e) {
                     System.err.println("Failed to load login page: " + e.getMessage());
                     showError("Failed to load login page: " + e.getMessage());
@@ -92,8 +87,7 @@ public class OrganizerDashboardController {
      */
     private void loadCreateEventPage() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/create-event.fxml"));
-            contentArea.setCenter(loader.load());
+            contentArea.setCenter(NavigationHelper.loadContent("/fxml/create-event.fxml"));
         } catch (IOException e) {
             System.err.println("Failed to load create event page: " + e.getMessage());
             showError("Failed to load create event page: " + e.getMessage());
@@ -105,8 +99,7 @@ public class OrganizerDashboardController {
      */
     private void loadManageEventsPage() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/manage-events.fxml"));
-            contentArea.setCenter(loader.load());
+            contentArea.setCenter(NavigationHelper.loadContent("/fxml/manage-events.fxml"));
         } catch (IOException e) {
             System.err.println("Failed to load manage events page: " + e.getMessage());
             showError("Failed to load manage events page: " + e.getMessage());
