@@ -33,15 +33,17 @@ public class PaymentService {
         try {
             Payment lastPayment = paymentDAO.findLatestByReservationId(reservationId);
             if (lastPayment != null && lastPayment.getPaymentStatus() == PaymentStatus.Paid) {
-                throw new PaymentException("This reservation is already paid.");
+                throw PaymentException.alreadyPaid();
             }
+        } catch (PaymentException e) {
+            throw e; // propagate known payment exceptions
         } catch (Exception e) {
-            throw new PaymentException(e.getMessage());
+            throw PaymentException.databaseError(e);
         }
 
         // 1. Validate card
         if (!CardValidator.isValidAndAccepted(cardNumber)) {
-            throw new PaymentException("Payment declined: invalid or blocked card");
+            throw PaymentException.invalidCard();
         }
 
         // 2. Create payment object
@@ -62,18 +64,7 @@ public class PaymentService {
             return savedPayment;
 
         } catch (Exception e) {
-            throw new PaymentException("Database error: " + e.getMessage());
-        }
-    }
-
-    /**
-     * Gets the latest payment for a reservation.
-     */
-    public Payment getPaymentForReservation(long reservationId) throws PaymentException {
-        try {
-            return paymentDAO.findLatestByReservationId(reservationId);
-        } catch (Exception e) {
-            throw new PaymentException("Failed to retrieve payment: " + e.getMessage());
+            throw PaymentException.databaseError(e);
         }
     }
 }

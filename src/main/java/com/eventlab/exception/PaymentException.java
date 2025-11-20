@@ -24,4 +24,21 @@ public class PaymentException extends Exception {
     public PaymentException(String message, Throwable cause) {
         super(message, cause);
     }
+
+    // Static factory methods for common payment errors
+    public static PaymentException alreadyPaid() {
+        return new PaymentException("This reservation has already been paid.");
+    }
+
+    public static PaymentException invalidCard() {
+        return new PaymentException("Payment declined: invalid or blocked card.");
+    }
+
+    public static PaymentException databaseError(Throwable cause) {
+        return new PaymentException("Database error occurred during payment.", cause);
+    }
+
+    public static PaymentException bookingConfirmFailed() {
+        return new PaymentException("Payment was successful but booking confirmation failed.");
+    }
 }
