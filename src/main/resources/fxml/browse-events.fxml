@@ -5,119 +5,109 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.Font?>
 
-<VBox xmlns="http://javafx.com/javafx/21"
-      xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.eventlab.controller.BrowseEventsController"
-      spacing="15"
-      styleClass="content-container">
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.eventlab.controller.BrowseEventsController">
 
-    <padding>
-        <Insets top="20" bottom="20" left="25" right="25"/>
-    </padding>
+    <!-- ENTIRE PAGE SCROLLS -->
+    <center>
+        <ScrollPane fitToWidth="true"
+                    prefViewportHeight="700"
+                    styleClass="scroll-pane"
+                    pannable="true"
+                    vbarPolicy="AS_NEEDED"
+                    hbarPolicy="NEVER">
 
-    <!-- Header -->
-    <VBox spacing="5">
-        <Label text="Browse Events" styleClass="page-title">
-            <font>
-                <Font name="System Bold" size="22"/>
-            </font>
-        </Label>
-        <Label text="Discover and book events" styleClass="page-subtitle">
-            <font>
-                <Font size="12"/>
-            </font>
-        </Label>
-        <Separator/>
-    </VBox>
+            <VBox spacing="20" styleClass="content-container">
 
-    <!-- Search and Filters -->
-    <VBox spacing="10" styleClass="filter-container">
-        <padding>
-            <Insets top="12" bottom="12" left="15" right="15"/>
-        </padding>
+                <padding>
+                    <Insets top="20" bottom="20" left="25" right="25"/>
+                </padding>
 
-        <!-- Search Bar -->
-        <HBox spacing="10" alignment="CENTER_LEFT">
-            <Label text="🔍" style="-fx-font-size: 16px;"/>
-            <TextField fx:id="searchField"
-                       promptText="Search by title, artist, or city..."
-                       styleClass="modern-text-field"
-                       HBox.hgrow="ALWAYS"/>
-            <Button text="Search"
-                    onAction="#handleSearch"
-                    styleClass="primary-button"/>
-        </HBox>
+                <!-- Header -->
+                <VBox spacing="5">
+                    <Label text="Browse Events" styleClass="page-title">
+                        <font><Font name="System Bold" size="22"/></font>
+                    </Label>
+                    <Label text="Discover and book events" styleClass="page-subtitle">
+                        <font><Font size="12"/></font>
+                    </Label>
+                    <Separator/>
+                </VBox>
 
-        <!-- Filters -->
-        <GridPane hgap="10" vgap="8">
-            <!-- Row 1 -->
-            <VBox spacing="3" GridPane.columnIndex="0" GridPane.rowIndex="0">
-                <Label text="City" styleClass="field-label" style="-fx-font-size: 11px;"/>
-                <ComboBox fx:id="cityFilterCombo"
-                          styleClass="modern-combo-box"
-                          maxWidth="Infinity"/>
+                <!-- Search + Filters -->
+                <VBox spacing="8"
+                      styleClass="filter-container"
+                      maxWidth="900"
+                      maxHeight="180">
+
+                    <padding>
+                        <Insets top="8" bottom="8" left="15" right="15"/>
+                    </padding>
+
+                    <!-- Search Bar -->
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Label text="🔍" style="-fx-font-size: 16px;"/>
+                        <TextField fx:id="searchField"
+                                   promptText="Search by title, artist, or city..."
+                                   styleClass="modern-text-field"
+                                   HBox.hgrow="ALWAYS"/>
+                        <Button text="Search" onAction="#handleSearch" styleClass="primary-button"/>
+                    </HBox>
+
+                    <!-- Filters -->
+                    <GridPane hgap="15" vgap="6">
+
+                        <VBox spacing="2" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                            <Label text="City" styleClass="field-label" style="-fx-font-size: 11px;"/>
+                            <ComboBox fx:id="cityFilterCombo" styleClass="modern-combo-box"/>
+                        </VBox>
+
+                        <VBox spacing="2" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                            <Label text="Type" styleClass="field-label" style="-fx-font-size: 11px;"/>
+                            <ComboBox fx:id="typeFilterCombo" styleClass="modern-combo-box"/>
+                        </VBox>
+
+                        <VBox spacing="2" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                            <Label text="Min Price (€)" styleClass="field-label"/>
+                            <TextField fx:id="minPriceField" styleClass="modern-text-field"/>
+                        </VBox>
+
+                        <VBox spacing="2" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                            <Label text="Max Price (€)" styleClass="field-label"/>
+                            <TextField fx:id="maxPriceField" styleClass="modern-text-field"/>
+                        </VBox>
+
+                        <VBox spacing="2" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                            <Label text="Start Date" styleClass="field-label"/>
+                            <DatePicker fx:id="startDatePicker" styleClass="modern-date-picker"/>
+                        </VBox>
+
+                        <VBox spacing="2" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                            <Label text="End Date" styleClass="field-label"/>
+                            <DatePicker fx:id="endDatePicker" styleClass="modern-date-picker"/>
+                        </VBox>
+
+                    </GridPane>
+
+                    <HBox spacing="10" alignment="CENTER">
+                        <Button text="Apply Filters" onAction="#handleFilter" styleClass="primary-button"/>
+                        <Button text="Clear Filters" onAction="#handleClearFilters" styleClass="secondary-button"/>
+                    </HBox>
+                </VBox>
+
+                <!-- Events -->
+                <VBox fx:id="eventsContainer"
+                      spacing="15"
+                      maxWidth="900"
+                      style="-fx-padding: 10;">
+                </VBox>
+
+                <Label fx:id="statusLabel"
+                       styleClass="status-label"
+                       wrapText="true"/>
+
             </VBox>
-
-            <VBox spacing="3" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                <Label text="Type" styleClass="field-label" style="-fx-font-size: 11px;"/>
-                <ComboBox fx:id="typeFilterCombo"
-                          styleClass="modern-combo-box"
-                          maxWidth="Infinity"/>
-            </VBox>
-
-            <!-- Row 2 -->
-            <VBox spacing="3" GridPane.columnIndex="0" GridPane.rowIndex="1">
-                <Label text="Min Price (€)" styleClass="field-label" style="-fx-font-size: 11px;"/>
-                <TextField fx:id="minPriceField"
-                           promptText="e.g., 0"
-                           styleClass="modern-text-field"/>
-            </VBox>
-
-            <VBox spacing="3" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                <Label text="Max Price (€)" styleClass="field-label" style="-fx-font-size: 11px;"/>
-                <TextField fx:id="maxPriceField"
-                           promptText="e.g., 100"
-                           styleClass="modern-text-field"/>
-            </VBox>
-
-            <!-- Row 3 -->
-            <VBox spacing="3" GridPane.columnIndex="0" GridPane.rowIndex="2">
-                <Label text="Start Date" styleClass="field-label" style="-fx-font-size: 11px;"/>
-                <DatePicker fx:id="startDatePicker"
-                            styleClass="modern-date-picker"
-                            maxWidth="Infinity"/>
-            </VBox>
-
-            <VBox spacing="3" GridPane.columnIndex="1" GridPane.rowIndex="2">
-                <Label text="End Date" styleClass="field-label" style="-fx-font-size: 11px;"/>
-                <DatePicker fx:id="endDatePicker"
-                            styleClass="modern-date-picker"
-                            maxWidth="Infinity"/>
-            </VBox>
-        </GridPane>
-
-        <!-- Filter Buttons -->
-        <HBox spacing="10" alignment="CENTER">
-            <Button text="Apply Filters"
-                    onAction="#handleFilter"
-                    styleClass="primary-button"/>
-            <Button text="Clear Filters"
-                    onAction="#handleClearFilters"
-                    styleClass="secondary-button"/>
-        </HBox>
-    </VBox>
-
-    <!-- Events Grid Container -->
-    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
-                styleClass="scroll-pane">
-        <VBox fx:id="eventsContainer" spacing="15">
-            <padding>
-                <Insets top="5" bottom="5" left="5" right="5"/>
-            </padding>
-        </VBox>
-    </ScrollPane>
-
-    <!-- Status Label -->
-    <Label fx:id="statusLabel" styleClass="status-label" wrapText="true"/>
-
-</VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>
