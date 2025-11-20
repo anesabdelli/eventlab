@@ -1,12 +1,10 @@
 package com.eventlab.controller;
 
 import com.eventlab.exception.PaymentException;
-import com.eventlab.model.payment.Payment;
 import com.eventlab.service.PaymentService;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.scene.layout.Pane;
 
 import java.math.BigDecimal;
 
@@ -27,11 +25,6 @@ public class PaymentController {
     @FXML private Label previewNumber;
     @FXML private Label previewExpiry;
     @FXML private Label previewCvv;
-
-    @FXML private Button payButton;
-    @FXML private Button cancelButton;
-
-    @FXML private Pane cardPreview;
 
     private final PaymentService paymentService = new PaymentService();
 
@@ -156,7 +149,7 @@ public class PaymentController {
     private void handlePay() {
         if (!validateForm()) return;
         try {
-            Payment p = paymentService.processPayment(reservationId, total_amount, cardNumberField.getText());
+            paymentService.processPayment(reservationId, total_amount, cardNumberField.getText());
 
             Alert alert = new Alert(Alert.AlertType.INFORMATION);
             alert.setHeaderText(null);
@@ -164,7 +157,7 @@ public class PaymentController {
             alert.setContentText("Your payment was completed!");
             alert.showAndWait();
 
-            closeWindow(); // returns to previous page (via callback)
+            closeWindow(); // returns to previous page
 
         } catch (PaymentException e) {
             showError(e.getMessage());
@@ -173,7 +166,7 @@ public class PaymentController {
 
     @FXML
     private void handleCancel() {
-        closeWindow(); // returns to previous page (via callback)
+        closeWindow(); // returns to previous page
     }
 
     /** Calls the onClose callback to return to previous page. */
