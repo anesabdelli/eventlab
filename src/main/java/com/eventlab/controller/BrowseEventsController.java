@@ -194,7 +194,9 @@ public class BrowseEventsController {
             Stage stage = new Stage();
             stage.initModality(Modality.APPLICATION_MODAL);
             stage.setTitle("Book Event - " + event.getTitle());
-            stage.setScene(new Scene(loader.load()));
+            Scene scene = new Scene(loader.load());
+            scene.getStylesheets().add(getClass().getResource("/css/style.css").toExternalForm());
+            stage.setScene(scene);
 
             BookingController controller = loader.getController();
             controller.setEvent(event);
