@@ -50,14 +50,14 @@
 
     <!-- Left Sidebar -->
     <left>
-        <VBox styleClass="sidebar" spacing="10">
+        <VBox styleClass="sidebar" spacing="8" prefWidth="150" minWidth="150" maxWidth="150">
             <padding>
-                <Insets top="30" bottom="30" left="20" right="20"/>
+                <Insets top="25" bottom="25" left="12" right="12"/>
             </padding>
 
             <Label text="Navigation" styleClass="sidebar-title">
                 <font>
-                    <Font name="System Bold" size="14"/>
+                    <Font name="System Bold" size="12"/>
                 </font>
             </Label>
 
@@ -69,7 +69,7 @@
                     styleClass="sidebar-button"
                     maxWidth="Infinity">
                 <font>
-                    <Font size="14"/>
+                    <Font size="12"/>
                 </font>
             </Button>
 
@@ -79,7 +79,7 @@
                     styleClass="sidebar-button"
                     maxWidth="Infinity">
                 <font>
-                    <Font size="14"/>
+                    <Font size="12"/>
                 </font>
             </Button>
 

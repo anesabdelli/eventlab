@@ -163,7 +163,9 @@ public class BookingController {
             stage.initModality(Modality.APPLICATION_MODAL);
             stage.setTitle("Payment");
 
-            stage.setScene(new Scene(loader.load()));
+            Scene scene = new Scene(loader.load());
+            scene.getStylesheets().add(getClass().getResource("/css/style.css").toExternalForm());
+            stage.setScene(scene);
 
             PaymentController paymentController = loader.getController();
             paymentController.setupPayment(

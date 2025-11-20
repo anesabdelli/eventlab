@@ -119,7 +119,7 @@
     <bottom>
         <HBox alignment="CENTER" styleClass="footer">
             <padding><Insets top="20" bottom="20"/></padding>
-            <Label text="© 2024 EventLab - Secure Payments" styleClass="footer-text"/>
+            <Label text="© 2025 EventLab - Secure Payments" styleClass="footer-text"/>
         </HBox>
     </bottom>
 </BorderPane>
