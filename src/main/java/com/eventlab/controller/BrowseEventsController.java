@@ -2,30 +2,28 @@ package com.eventlab.controller;
 
 import com.eventlab.exception.ValidationException;
 import com.eventlab.model.event.Event;
-import com.eventlab.model.category.TicketCategory;
 import com.eventlab.service.EventService;
+import com.eventlab.util.EventFilterService;
+import com.eventlab.util.EventFilterService.FilterCriteria;
+import com.eventlab.util.ui.EventCardBuilder;
+import com.eventlab.util.ui.EventDetailsDialogBuilder;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
  * Controller for browsing events (Client view)
  * Displays events as full-width cards with modern design
+ * Refactored to follow SRP - delegates UI building and filtering to separate classes
  */
 public class BrowseEventsController {
 
@@ -40,11 +38,22 @@ public class BrowseEventsController {
     @FXML private Label statusLabel;
 
     private final EventService eventService;
-    private ObservableList<Event> eventsList;
+    private final EventFilterService filterService;
+    private final EventCardBuilder cardBuilder;
+    private final EventDetailsDialogBuilder detailsBuilder;
+    private final ObservableList<Event> eventsList;
 
     public BrowseEventsController() {
         this.eventService = new EventService();
+        this.filterService = new EventFilterService(eventService);
+        this.cardBuilder = new EventCardBuilder(eventService);
+        this.detailsBuilder = new EventDetailsDialogBuilder(eventService);
         this.eventsList = FXCollections.observableArrayList();
+        
+        // Configure callbacks
+        this.cardBuilder.setOnBookAction(this::openBookingDialog);
+        this.cardBuilder.setOnDetailsAction(this::showEventDetails);
+        this.detailsBuilder.setOnBookAction(this::openBookingDialog);
     }
 
     @FXML
@@ -67,7 +76,7 @@ public class BrowseEventsController {
     private void loadFilters() {
         try {
             // Load cities
-            List<String> cities = eventService.getAllCities();
+            List<String> cities = filterService.getAllCities();
             cityFilterCombo.getItems().clear();
             cityFilterCombo.getItems().add("All Cities");
             cityFilterCombo.getItems().addAll(cities);
@@ -75,10 +84,7 @@ public class BrowseEventsController {
 
             // Load types
             typeFilterCombo.getItems().clear();
-            typeFilterCombo.getItems().addAll(
-                    "All Types", "Concert", "Conference", "Sport",
-                    "Theater", "Festival", "Exhibition", "Workshop", "Other"
-            );
+            typeFilterCombo.getItems().addAll(filterService.getAllTypes());
             typeFilterCombo.setValue("All Types");
 
         } catch (ValidationException e) {
@@ -93,436 +99,25 @@ public class BrowseEventsController {
         eventsContainer.getChildren().clear();
 
         if (events.isEmpty()) {
-            VBox emptyBox = new VBox(15);
-            emptyBox.setAlignment(Pos.CENTER);
-            emptyBox.setPadding(new Insets(60));
-            emptyBox.getStyleClass().add("empty-events-box");
-
-            Label emptyIcon = new Label("🎭");
-            emptyIcon.getStyleClass().add("empty-icon");
-
-            Label emptyLabel = new Label("No events found");
-            emptyLabel.getStyleClass().add("empty-label");
-
-            Label emptySubLabel = new Label("Try adjusting your filters or search criteria");
-            emptySubLabel.getStyleClass().add("empty-sublabel");
-
-            emptyBox.getChildren().addAll(emptyIcon, emptyLabel, emptySubLabel);
-            eventsContainer.getChildren().add(emptyBox);
+            eventsContainer.getChildren().add(cardBuilder.buildEmptyState());
             return;
         }
 
         for (Event event : events) {
-            HBox card = createEventCard(event);
-            eventsContainer.getChildren().add(card);
+            eventsContainer.getChildren().add(cardBuilder.buildEventCard(event));
         }
-    }
-
-    /**
-     * Creates a full-width card for an event
-     */
-    private HBox createEventCard(Event event) {
-        HBox card = new HBox(20);
-        card.setAlignment(Pos.CENTER_LEFT);
-        card.setPadding(new Insets(20));
-        card.getStyleClass().add("event-card");
-
-        // Left section - Main info
-        VBox leftSection = new VBox(10);
-        HBox.setHgrow(leftSection, Priority.ALWAYS);
-
-        // Type badge and title row
-        HBox headerRow = new HBox(12);
-        headerRow.setAlignment(Pos.CENTER_LEFT);
-
-        Label typeBadge = new Label(getEventTypeEmoji(event.getType()) + " " + event.getType());
-        typeBadge.getStyleClass().addAll("type-badge", "type-badge-" + event.getType().toLowerCase());
-
-        Label title = new Label(event.getTitle());
-        title.setFont(Font.font("System", FontWeight.BOLD, 20));
-        title.getStyleClass().add("event-title");
-        title.setWrapText(true);
-
-        headerRow.getChildren().addAll(typeBadge, title);
-
-        // Artist
-        Label artist = new Label("🎤 " + event.getArtist());
-        artist.getStyleClass().add("event-artist");
-
-        // Info row (date, time, location)
-        HBox infoRow = new HBox(25);
-        infoRow.setAlignment(Pos.CENTER_LEFT);
-
-        String dateStr = event.getEventDate().format(DateTimeFormatter.ofPattern("dd MMM yyyy"));
-        Label dateLabel = new Label("📅 " + dateStr);
-        dateLabel.getStyleClass().add("event-info-label");
-
-        String timeStr = event.getEventTime().format(DateTimeFormatter.ofPattern("HH:mm"));
-        Label timeLabel = new Label("⏰ " + timeStr);
-        timeLabel.getStyleClass().add("event-info-label");
-
-        Label locationLabel = new Label("📍 " + event.getCity());
-        locationLabel.getStyleClass().add("event-info-label");
-
-        infoRow.getChildren().addAll(dateLabel, timeLabel, locationLabel);
-
-        leftSection.getChildren().addAll(headerRow, artist, infoRow);
-
-        // Right section - Price and availability
-        VBox rightSection = new VBox(12);
-        rightSection.setAlignment(Pos.CENTER_RIGHT);
-        rightSection.setPrefWidth(250);
-        rightSection.setStyle("-fx-padding: 0 0 0 20;");
-
-        try {
-            List<TicketCategory> categories = eventService.getCategoriesByEvent(event.getEventId());
-
-            if (!categories.isEmpty()) {
-                // Price
-                double minPrice = categories.stream()
-                        .mapToDouble(TicketCategory::getPrice)
-                        .min().orElse(0);
-                double maxPrice = categories.stream()
-                        .mapToDouble(TicketCategory::getPrice)
-                        .max().orElse(0);
-
-                VBox priceBox = new VBox(5);
-                priceBox.setAlignment(Pos.CENTER_RIGHT);
-
-                Label priceLabel = new Label("Starting from");
-                priceLabel.getStyleClass().add("price-label-small");
-
-                Label priceValue = new Label(String.format("%.2f €", minPrice));
-                priceValue.setFont(Font.font("System", FontWeight.BOLD, 24));
-                priceValue.getStyleClass().add("price-value");
-
-                if (minPrice != maxPrice) {
-                    Label maxPriceLabel = new Label(String.format("up to %.2f €", maxPrice));
-                    maxPriceLabel.getStyleClass().add("price-range-label");
-                    priceBox.getChildren().addAll(priceLabel, priceValue, maxPriceLabel);
-                } else {
-                    priceBox.getChildren().addAll(priceLabel, priceValue);
-                }
-
-                // Seats available
-                int totalSeats = categories.stream()
-                        .mapToInt(TicketCategory::getAvailableSeats)
-                        .sum();
-
-                HBox seatsBox = new HBox(8);
-                seatsBox.setAlignment(Pos.CENTER_RIGHT);
-                seatsBox.getStyleClass().addAll("seats-box", 
-                        totalSeats > 50 ? "seats-box-available" : "seats-box-limited");
-
-                Label seatsIcon = new Label("🎫");
-                seatsIcon.getStyleClass().add("seats-icon");
-
-                Label seatsLabel = new Label(totalSeats + " seats left");
-                seatsLabel.getStyleClass().addAll("seats-label",
-                        totalSeats > 50 ? "seats-label-available" : "seats-label-limited");
-
-                seatsBox.getChildren().addAll(seatsIcon, seatsLabel);
-
-                rightSection.getChildren().addAll(priceBox, seatsBox);
-            }
-
-        } catch (ValidationException e) {
-            // Silent fail - just don't show price/seats
-        }
-
-        // Book Now Button
-        Button bookBtn = new Button("🎫 Book Now");
-        bookBtn.getStyleClass().add("book-now-button");
-        bookBtn.setOnAction(e -> openBookingDialog(event));
-
-        // View Details Button
-        Button detailsBtn = new Button("View Details →");
-        detailsBtn.getStyleClass().add("view-details-button");
-        detailsBtn.setOnAction(e -> showModernEventDetails(event));
-
-        rightSection.getChildren().addAll(bookBtn, detailsBtn);
-
-        card.getChildren().addAll(leftSection, rightSection);
-
-        // Make card clickable (but not when clicking buttons)
-        card.setOnMouseClicked(e -> {
-            if (e.getTarget() != detailsBtn && e.getTarget() != bookBtn) {
-                showModernEventDetails(event);
-            }
-        });
-
-        return card;
-    }
-
-    /**
-     * Shows a modern, beautiful event details dialog
-     */
-    private void showModernEventDetails(Event event) {
-        try {
-            List<TicketCategory> categories = eventService.getCategoriesByEvent(event.getEventId());
-
-            Dialog<Void> dialog = new Dialog<>();
-            dialog.setTitle("Event Details");
-
-            // Create custom dialog content
-            VBox content = new VBox(0);
-            content.setPrefWidth(700);
-
-            // Header section with gradient
-            VBox header = new VBox(15);
-            header.setPadding(new Insets(30, 40, 30, 40));
-            // Dynamic gradient based on event type
-            String gradientColor = getEventTypeColor(event.getType());
-            header.setStyle(
-                    "-fx-background-color: linear-gradient(to right, " +
-                            gradientColor + ", " +
-                            adjustColorBrightness(gradientColor, 1.2) + ");"
-            );
-
-            // Type badge
-            Label typeBadge = new Label(getEventTypeEmoji(event.getType()) + " " + event.getType());
-            typeBadge.getStyleClass().add("event-details-type-badge");
-
-            // Title
-            Label title = new Label(event.getTitle());
-            title.setFont(Font.font("System", FontWeight.BOLD, 28));
-            title.getStyleClass().add("event-details-header");
-            title.setWrapText(true);
-
-            // Artist
-            Label artist = new Label("with " + event.getArtist());
-            artist.getStyleClass().add("event-details-artist");
-
-            header.getChildren().addAll(typeBadge, title, artist);
-
-            // Body section
-            VBox body = new VBox(25);
-            body.setPadding(new Insets(30, 40, 30, 40));
-
-            // Event info grid
-            GridPane infoGrid = new GridPane();
-            infoGrid.setHgap(30);
-            infoGrid.setVgap(18);
-
-            int row = 0;
-
-            // Date
-            addInfoRow(infoGrid, row++, "📅", "Date",
-                    event.getEventDate().format(DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy")));
-
-            // Time
-            addInfoRow(infoGrid, row++, "⏰", "Time",
-                    event.getEventTime().format(DateTimeFormatter.ofPattern("HH:mm")));
-
-            // Location
-            addInfoRow(infoGrid, row++, "📍", "Location",
-                    event.getAddress() + ", " + event.getCity());
-
-            body.getChildren().add(infoGrid);
-
-            // Description if available
-            if (event.getDescription() != null && !event.getDescription().isEmpty()) {
-                VBox descBox = new VBox(10);
-                descBox.getStyleClass().add("description-box");
-
-                Label descTitle = new Label("📝 About this event");
-                descTitle.setFont(Font.font("System", FontWeight.BOLD, 14));
-                descTitle.getStyleClass().add("description-title");
-
-                Label descText = new Label(event.getDescription());
-                descText.setWrapText(true);
-                descText.getStyleClass().add("description-text");
-
-                descBox.getChildren().addAll(descTitle, descText);
-                body.getChildren().add(descBox);
-            }
-
-            // Ticket categories section
-            if (!categories.isEmpty()) {
-                VBox categoriesBox = new VBox(15);
-
-                Label catTitle = new Label("🎫 Available Tickets");
-                catTitle.setFont(Font.font("System", FontWeight.BOLD, 18));
-                catTitle.getStyleClass().add("categories-title");
-
-                categoriesBox.getChildren().add(catTitle);
-
-                for (TicketCategory cat : categories) {
-                    HBox catCard = createCategoryCard(cat);
-                    categoriesBox.getChildren().add(catCard);
-                }
-
-                body.getChildren().add(categoriesBox);
-            }
-
-            content.getChildren().addAll(header, body);
-
-            ScrollPane scrollPane = new ScrollPane(content);
-            scrollPane.setFitToWidth(true);
-            scrollPane.getStyleClass().add("dialog-scroll-pane");
-
-            dialog.getDialogPane().setContent(scrollPane);
-            dialog.getDialogPane().getButtonTypes().addAll(ButtonType.CLOSE);
-
-            // Add Book Now button to dialog
-            ButtonType bookButtonType = new ButtonType("🎫 Book Now", ButtonBar.ButtonData.OK_DONE);
-            dialog.getDialogPane().getButtonTypes().add(0, bookButtonType);
-
-            // Style the buttons
-            Button closeButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.CLOSE);
-            closeButton.getStyleClass().add("dialog-close-button");
-
-            Button bookButton = (Button) dialog.getDialogPane().lookupButton(bookButtonType);
-            if (bookButton != null) {
-                bookButton.getStyleClass().add("dialog-book-button");
-            }
-
-            // Handle book button click
-            dialog.setResultConverter(buttonType -> {
-                if (buttonType == bookButtonType) {
-                    openBookingDialog(event);
-                }
-                return null;
-            });
-
-            dialog.showAndWait();
-
-        } catch (ValidationException e) {
-            showError("Failed to load event details: " + e.getMessage());
-        }
-    }
-
-    /**
-     * Creates a modern card for a ticket category
-     */
-    private HBox createCategoryCard(TicketCategory cat) {
-        HBox card = new HBox(20);
-        card.setAlignment(Pos.CENTER_LEFT);
-        card.setPadding(new Insets(18, 20, 18, 20));
-        card.getStyleClass().add("category-card");
-
-        // Left - Category info
-        VBox leftBox = new VBox(6);
-        HBox.setHgrow(leftBox, Priority.ALWAYS);
-
-        Label catName = new Label(cat.getTitle());
-        catName.setFont(Font.font("System", FontWeight.BOLD, 16));
-        catName.getStyleClass().add("category-name");
-
-        int soldSeats = cat.getTotalSeats() - cat.getAvailableSeats();
-        double occupancy = cat.getTotalSeats() > 0 ?
-                (double) soldSeats / cat.getTotalSeats() * 100 : 0;
-
-        Label seatsInfo = new Label(
-                String.format("%d / %d seats available", cat.getAvailableSeats(), cat.getTotalSeats())
-        );
-        seatsInfo.getStyleClass().add("category-seats-info");
-
-        // Progress bar
-        ProgressBar progressBar = new ProgressBar(occupancy / 100.0);
-        progressBar.setPrefWidth(200);
-        progressBar.setPrefHeight(6);
-        progressBar.getStyleClass().add(
-                cat.getAvailableSeats() > 20 ? "category-progress-available" : "category-progress-limited"
-        );
-
-        leftBox.getChildren().addAll(catName, seatsInfo, progressBar);
-
-        // Right - Price
-        VBox rightBox = new VBox(5);
-        rightBox.setAlignment(Pos.CENTER_RIGHT);
-
-        Label priceLabel = new Label(String.format("%.2f €", cat.getPrice()));
-        priceLabel.setFont(Font.font("System", FontWeight.BOLD, 22));
-        priceLabel.getStyleClass().add("category-price");
-
-        Label perTicket = new Label("per ticket");
-        perTicket.getStyleClass().add("category-per-ticket");
-
-        rightBox.getChildren().addAll(priceLabel, perTicket);
-
-        card.getChildren().addAll(leftBox, rightBox);
-
-        return card;
-    }
-
-    /**
-     * Adds an info row to the grid
-     */
-    private void addInfoRow(GridPane grid, int row, String icon, String label, String value) {
-        HBox iconBox = new HBox();
-        iconBox.setAlignment(Pos.CENTER_LEFT);
-        iconBox.setPrefWidth(40);
-        Label iconLabel = new Label(icon);
-        iconLabel.getStyleClass().add("event-details-info-icon");
-        iconBox.getChildren().add(iconLabel);
-
-        Label labelText = new Label(label);
-        labelText.getStyleClass().add("event-details-info-label");
-        labelText.setPrefWidth(80);
-
-        Label valueText = new Label(value);
-        valueText.getStyleClass().add("event-details-info-value");
-        valueText.setWrapText(true);
-
-        grid.add(iconBox, 0, row);
-        grid.add(labelText, 1, row);
-        grid.add(valueText, 2, row);
-    }
-
-    /**
-     * Adjusts color brightness
-     */
-    private String adjustColorBrightness(String hex, double factor) {
-        // Simple brightness adjustment - just for gradient effect
-        return hex; // Keep same color for now
-    }
-
-    /**
-     * Returns emoji for event type
-     */
-    private String getEventTypeEmoji(String type) {
-        return switch (type.toLowerCase()) {
-            case "concert" -> "🎵";
-            case "conference" -> "🎤";
-            case "sport" -> "⚽";
-            case "theater" -> "🎭";
-            case "festival" -> "🎉";
-            case "exhibition" -> "🖼️";
-            case "workshop" -> "🛠️";
-            default -> "📌";
-        };
-    }
-
-    /**
-     * Returns color for event type
-     */
-    private String getEventTypeColor(String type) {
-        return switch (type.toLowerCase()) {
-            case "concert" -> "#e74c3c";
-            case "conference" -> "#3498db";
-            case "sport" -> "#f39c12";
-            case "theater" -> "#9b59b6";
-            case "festival" -> "#1abc9c";
-            case "exhibition" -> "#34495e";
-            case "workshop" -> "#16a085";
-            default -> "#95a5a6";
-        };
     }
 
     @FXML
     private void handleSearch() {
-        String keyword = searchField.getText().trim();
-
-        if (keyword.isEmpty()) {
-            loadAllEvents();
-            return;
-        }
+        String keyword = searchField.getText();
 
         try {
-            List<Event> events = eventService.searchEvents(keyword);
+            List<Event> events = filterService.searchEvents(keyword);
             displayEventsAsCards(events);
-            updateStatus(events.size() + " event(s) found for \"" + keyword + "\"");
+            updateStatus(keyword.trim().isEmpty() 
+                ? events.size() + " event(s) available"
+                : events.size() + " event(s) found for \"" + keyword.trim() + "\"");
         } catch (ValidationException e) {
             showError("Search failed: " + e.getMessage());
         }
@@ -531,50 +126,51 @@ public class BrowseEventsController {
     @FXML
     private void handleFilter() {
         try {
-            List<Event> events = eventService.getAllEvents();
-
-            // Filter by city
-            String selectedCity = cityFilterCombo.getValue();
-            if (selectedCity != null && !selectedCity.equals("All Cities")) {
-                events = eventService.filterByCity(selectedCity);
+            FilterCriteria criteria = buildFilterCriteria();
+            
+            if (!validatePriceInputs()) {
+                return;
             }
 
-            // Filter by type
-            String selectedType = typeFilterCombo.getValue();
-            if (selectedType != null && !selectedType.equals("All Types")) {
-                final String filterType = selectedType;
-                events = events.stream()
-                        .filter(e -> e.getType().equals(filterType))
-                        .toList();
-            }
-
-            // Filter by price range
-            String minPriceStr = minPriceField.getText().trim();
-            String maxPriceStr = maxPriceField.getText().trim();
-            if (!minPriceStr.isEmpty() && !maxPriceStr.isEmpty()) {
-                try {
-                    Double minPrice = Double.parseDouble(minPriceStr);
-                    Double maxPrice = Double.parseDouble(maxPriceStr);
-                    events = eventService.filterByPriceRange(minPrice, maxPrice);
-                } catch (NumberFormatException e) {
-                    showError("Invalid price format");
-                    return;
-                }
-            }
-
-            // Filter by date range
-            LocalDate startDate = startDatePicker.getValue();
-            LocalDate endDate = endDatePicker.getValue();
-            if (startDate != null && endDate != null) {
-                events = eventService.filterByDateRange(startDate, endDate);
-            }
-
+            List<Event> events = filterService.applyFilters(criteria);
             displayEventsAsCards(events);
             updateStatus(events.size() + " event(s) match filters");
 
         } catch (ValidationException e) {
             showError("Filter failed: " + e.getMessage());
         }
+    }
+
+    /**
+     * Builds filter criteria from UI inputs
+     */
+    private FilterCriteria buildFilterCriteria() {
+        FilterCriteria criteria = new FilterCriteria();
+        criteria.setCity(cityFilterCombo.getValue());
+        criteria.setType(typeFilterCombo.getValue());
+        criteria.setMinPrice(FilterCriteria.parsePrice(minPriceField.getText()));
+        criteria.setMaxPrice(FilterCriteria.parsePrice(maxPriceField.getText()));
+        criteria.setStartDate(startDatePicker.getValue());
+        criteria.setEndDate(endDatePicker.getValue());
+        return criteria;
+    }
+
+    /**
+     * Validates price input fields
+     */
+    private boolean validatePriceInputs() {
+        String minPriceStr = minPriceField.getText().trim();
+        String maxPriceStr = maxPriceField.getText().trim();
+        
+        if (!minPriceStr.isEmpty() && FilterCriteria.parsePrice(minPriceStr) == null) {
+            showError("Invalid minimum price format");
+            return false;
+        }
+        if (!maxPriceStr.isEmpty() && FilterCriteria.parsePrice(maxPriceStr) == null) {
+            showError("Invalid maximum price format");
+            return false;
+        }
+        return true;
     }
 
     @FXML
@@ -609,11 +205,18 @@ public class BrowseEventsController {
             loadAllEvents();
 
         } catch (IOException e) {
-            e.printStackTrace();
             showError("Failed to open booking window: " + e.getMessage());
-        } catch (Exception e) {
-            e.printStackTrace();
-            showError("Error: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Shows event details dialog
+     */
+    private void showEventDetails(Event event) {
+        try {
+            detailsBuilder.showEventDetails(event);
+        } catch (ValidationException e) {
+            showError("Failed to load event details: " + e.getMessage());
         }
     }
 
