@@ -27,7 +27,10 @@ public class EventFilterService {
 
         // Apply city filter
         if (criteria.getCity() != null && !criteria.getCity().equals("All Cities")) {
-            events = eventService.filterByCity(criteria.getCity());
+            final String filterCity = criteria.getCity();
+            events = events.stream()
+                    .filter(e -> e.getCity().equals(filterCity))
+                    .toList();
         }
 
         // Apply type filter
@@ -38,14 +41,52 @@ public class EventFilterService {
                     .toList();
         }
 
-        // Apply price range filter
-        if (criteria.hasValidPriceRange()) {
-            events = eventService.filterByPriceRange(criteria.getMinPrice(), criteria.getMaxPrice());
+        // Apply price filter (min and/or max)
+        if (criteria.getMinPrice() != null || criteria.getMaxPrice() != null) {
+            final Double minPrice = criteria.getMinPrice();
+            final Double maxPrice = criteria.getMaxPrice();
+            events = events.stream()
+                    .filter(e -> {
+                        try {
+                            double eventMinPrice = EventStatsCalculator.calculateMinPrice(
+                                eventService.getCategoriesByEvent(e.getEventId())
+                            );
+                            // If only min is set
+                            if (minPrice != null && maxPrice == null) {
+                                return eventMinPrice >= minPrice;
+                            }
+                            // If only max is set
+                            if (minPrice == null && maxPrice != null) {
+                                return eventMinPrice <= maxPrice;
+                            }
+                            // If both are set
+                            return eventMinPrice >= minPrice && eventMinPrice <= maxPrice;
+                        } catch (Exception ex) {
+                            return false;
+                        }
+                    })
+                    .toList();
         }
 
-        // Apply date range filter
-        if (criteria.hasValidDateRange()) {
-            events = eventService.filterByDateRange(criteria.getStartDate(), criteria.getEndDate());
+        // Apply date filter (start and/or end)
+        if (criteria.getStartDate() != null || criteria.getEndDate() != null) {
+            final LocalDate startDate = criteria.getStartDate();
+            final LocalDate endDate = criteria.getEndDate();
+            events = events.stream()
+                    .filter(e -> {
+                        LocalDate eventDate = e.getEventDate();
+                        // If only start date is set
+                        if (startDate != null && endDate == null) {
+                            return !eventDate.isBefore(startDate);
+                        }
+                        // If only end date is set
+                        if (startDate == null && endDate != null) {
+                            return !eventDate.isAfter(endDate);
+                        }
+                        // If both are set
+                        return !eventDate.isBefore(startDate) && !eventDate.isAfter(endDate);
+                    })
+                    .toList();
         }
 
         return events;
@@ -136,11 +177,11 @@ public class EventFilterService {
         }
 
         public boolean hasValidPriceRange() {
-            return minPrice != null && maxPrice != null;
+            return minPrice != null || maxPrice != null;
         }
 
         public boolean hasValidDateRange() {
-            return startDate != null && endDate != null;
+            return startDate != null || endDate != null;
         }
 
         /**
