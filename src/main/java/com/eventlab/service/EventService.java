@@ -5,7 +5,7 @@ import com.eventlab.dao.CategoryDAO;
 import com.eventlab.exception.ValidationException;
 import com.eventlab.model.event.Event;
 import com.eventlab.model.category.TicketCategory;
-import com.eventlab.util.EventFilter;
+
 
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -316,80 +316,6 @@ public class EventService {
             return eventDAO.filterByDateRange(startDate, endDate);
         } catch (SQLException e) {
             throw new ValidationException("Failed to filter by date: " + e.getMessage());
-        }
-    }
-
-    /**
-     * ✅ GENERIC FILTER METHOD
-     * Filters events using a generic EventFilter with multiple criteria
-     * This is the BEST way to filter - all criteria in one method!
-     */
-    public List<Event> filterEvents(EventFilter filter) throws ValidationException {
-        if (filter == null || filter.isEmpty()) {
-            return getAllEvents();
-        }
-
-        try {
-            List<Event> events = eventDAO.getAllEvents();
-
-            // Apply search keyword filter
-            if (filter.getSearchKeyword() != null && !filter.getSearchKeyword().trim().isEmpty()) {
-                String keyword = filter.getSearchKeyword().toLowerCase();
-                events = events.stream()
-                        .filter(e -> e.getTitle().toLowerCase().contains(keyword) ||
-                                e.getArtist().toLowerCase().contains(keyword) ||
-                                e.getCity().toLowerCase().contains(keyword))
-                        .toList();
-            }
-
-            // Apply city filter
-            if (filter.getCity() != null && !filter.getCity().trim().isEmpty()
-                    && !filter.getCity().equals("All Cities")) {
-                String city = filter.getCity().toLowerCase();
-                events = events.stream()
-                        .filter(e -> e.getCity().toLowerCase().equals(city))
-                        .toList();
-            }
-
-            // Apply type filter
-            if (filter.getType() != null && !filter.getType().trim().isEmpty()
-                    && !filter.getType().equals("All Types")) {
-                String type = filter.getType();
-                events = events.stream()
-                        .filter(e -> e.getType().equals(type))
-                        .toList();
-            }
-
-            // Apply price range filter (check categories)
-            if (filter.getMinPrice() != null && filter.getMaxPrice() != null) {
-                List<Event> filteredByPrice = new ArrayList<>();
-                for (Event event : events) {
-                    List<TicketCategory> categories = categoryDAO.getCategoriesByEvent(event.getEventId());
-                    boolean hasMatchingCategory = categories.stream()
-                            .anyMatch(cat -> cat.getPrice() >= filter.getMinPrice() &&
-                                    cat.getPrice() <= filter.getMaxPrice());
-                    if (hasMatchingCategory) {
-                        filteredByPrice.add(event);
-                    }
-                }
-                events = filteredByPrice;
-            }
-
-            // Apply date range filter
-            if (filter.getStartDate() != null && filter.getEndDate() != null) {
-                LocalDate start = filter.getStartDate();
-                LocalDate end = filter.getEndDate();
-                events = events.stream()
-                        .filter(e -> !e.getEventDate().isBefore(start) && !e.getEventDate().isAfter(end))
-                        .toList();
-            }
-
-            System.out.println("✅ " + filter.getSummary() + " → " + events.size() + " events found");
-
-            return events;
-
-        } catch (SQLException e) {
-            throw new ValidationException("Failed to filter events: " + e.getMessage());
         }
     }
 
