@@ -35,7 +35,7 @@ public class App extends Application {
             primaryStage.setMinHeight(650);
             primaryStage.setWidth(700);
             primaryStage.setHeight(650);
-            primaryStage.setResizable(false);
+            primaryStage.setResizable(true);
 
             // Center on screen
             primaryStage.centerOnScreen();
