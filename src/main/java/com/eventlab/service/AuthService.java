@@ -110,7 +110,7 @@ public class AuthService {
             // Create session
             sessionManager.login(user);
 
-            System.out.println("✅ User logged in successfully: " + user.getUsername());
+            System.out.println("User logged in successfully: " + user.getUsername());
             return user;
 
         } catch (SQLException e) {
@@ -123,7 +123,7 @@ public class AuthService {
      */
     public void logout() {
         sessionManager.logout();
-        System.out.println("✅ User logged out successfully");
+        System.out.println("User logged out successfully");
     }
 
     /**

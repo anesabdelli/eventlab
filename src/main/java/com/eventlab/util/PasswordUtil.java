@@ -72,31 +72,4 @@ public class PasswordUtil {
                 "- At least 1 letter\n" +
                 "- At least 1 special character (@#$%^&+=!)";
     }
-
-    /**
-     * Calculates password strength (0-100)
-     *
-     * @param password the password to evaluate
-     * @return strength score from 0 to 100
-     */
-    public static int calculatePasswordStrength(String password) {
-        if (password == null || password.isEmpty()) {
-            return 0;
-        }
-
-        int strength = 0;
-
-        // Length bonus
-        if (password.length() >= 8) strength += 20;
-        if (password.length() >= 12) strength += 10;
-        if (password.length() >= 16) strength += 10;
-
-        // Character variety bonus
-        if (password.matches(".*[a-z].*")) strength += 15; // lowercase
-        if (password.matches(".*[A-Z].*")) strength += 15; // uppercase
-        if (password.matches(".*[0-9].*")) strength += 15; // digit
-        if (password.matches(".*[@#$%^&+=!].*")) strength += 15; // special char
-
-        return Math.min(strength, 100);
-    }
 }

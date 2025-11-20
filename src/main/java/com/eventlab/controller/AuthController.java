@@ -4,12 +4,12 @@ import com.eventlab.model.user.User;
 import com.eventlab.service.AuthService;
 import com.eventlab.exception.AuthenticationException;
 import com.eventlab.exception.ValidationException;
+import com.eventlab.util.NavigationHelper;
+import com.eventlab.util.SessionManager;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
-import javafx.scene.Scene;
-import javafx.fxml.FXMLLoader;
 
 import java.io.IOException;
 
@@ -85,6 +85,9 @@ public class AuthController {
             // Attempt login
             User user = authService.login(email, password);
 
+            // Store user in session
+            SessionManager.getInstance().login(user);
+
             // Login successful - navigate to appropriate dashboard
             navigateToDashboard(user);
 
@@ -152,19 +155,14 @@ public class AuthController {
     private void navigateToDashboard(User user) {
         try {
             Stage stage = (Stage) loginButton.getScene().getWindow();
-            FXMLLoader loader;
-
-            if (user.getRole().equals("CLIENT")) {
-                loader = new FXMLLoader(getClass().getResource("/fxml/client-dashboard.fxml"));
-            } else {
-                //waiting organizer dashboard
-                loader = new FXMLLoader(getClass().getResource("/fxml/organizer-dashboard.fxml"));
-            }
-
-            Scene scene = new Scene(loader.load());
-            scene.getStylesheets().add(getClass().getResource("/css/style.css").toExternalForm());
-            stage.setScene(scene);
-            stage.setTitle("EventLab - " + user.getRole() + " Dashboard");
+            
+            String fxmlPath = user.getRole().equals("CLIENT") 
+                ? "/fxml/client-dashboard.fxml" 
+                : "/fxml/organizer-dashboard.fxml";
+            
+            String title = "EventLab - " + user.getRole() + " Dashboard";
+            
+            NavigationHelper.navigateTo(stage, fxmlPath, title);
 
         } catch (IOException e) {
             System.err.println("Failed to load dashboard: " + e.getMessage());

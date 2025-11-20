@@ -20,71 +20,38 @@ public class NavigationHelper {
     }
 
     /**
-     * Navigates to a new view while preserving window state
+     * Navigates to a new view
      * @param stage The current stage
-     * @param fxmlPath Path to the FXML file (e.g., "/fxml/login.fxml")
+     * @param fxmlPath Path to the FXML file
      * @param title New window title
      * @throws IOException if FXML file cannot be loaded
      */
     public static void navigateTo(Stage stage, String fxmlPath, String title) throws IOException {
-        // Save current window state
-        double x = stage.getX();
-        double y = stage.getY();
-        double width = stage.getWidth();
-        double height = stage.getHeight();
-        boolean maximized = stage.isMaximized();
-        boolean wasResizable = stage.isResizable();
-
         // Load new scene
         FXMLLoader loader = new FXMLLoader(NavigationHelper.class.getResource(fxmlPath));
         Parent root = loader.load();
         
-        Scene currentScene = stage.getScene();
-        
-        // Reuse existing scene if possible, otherwise create new one
-        if (currentScene != null) {
-            currentScene.setRoot(root);
-        } else {
-            Scene newScene = new Scene(root);
-            newScene.getStylesheets().add(NavigationHelper.class.getResource(STYLESHEET_PATH).toExternalForm());
-            stage.setScene(newScene);
-        }
-
-        // Set window title
+        Scene newScene = new Scene(root);
+        newScene.getStylesheets().add(NavigationHelper.class.getResource(STYLESHEET_PATH).toExternalForm());
+        stage.setScene(newScene);
         stage.setTitle(title);
 
-        // Enable resizing for dashboards, keep login non-resizable
+        // Configure window based on view type
         if (title.contains("Dashboard")) {
             stage.setResizable(true);
             stage.setMinWidth(1100);
             stage.setMinHeight(700);
             
-            // Expand window if coming from login
-            if (!wasResizable || width < 1100) {
+            // Expand window if coming from login (small window)
+            if (stage.getWidth() < 1100) {
                 stage.setWidth(1200);
                 stage.setHeight(750);
                 stage.centerOnScreen();
-            } else {
-                // Restore previous state
-                if (!maximized) {
-                    stage.setX(x);
-                    stage.setY(y);
-                    stage.setWidth(width);
-                    stage.setHeight(height);
-                }
             }
         } else {
-            // Login page - not resizable
+            // Login page - fixed size
             stage.setResizable(false);
-            if (!maximized) {
-                stage.setX(x);
-                stage.setY(y);
-                stage.setWidth(width);
-                stage.setHeight(height);
-            }
         }
-        
-        stage.setMaximized(maximized);
     }
 
     /**
