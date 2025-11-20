@@ -60,22 +60,22 @@ public class BookingService {
                                  int participants,
                                  int quantity) throws Exception {
 
-        if (participants <= 0) throw new Exception("Participants must be > 0");
-        if (quantity <= 0) throw new Exception("Quantity must be > 0");
+        if (participants <= 0) throw ReservationException.participantsNotLessZero();
+        if (quantity <= 0) throw ReservationException.quantityNotLessZero();
         if (category == null || category.getCategoryId() == null) {
-            throw new Exception("Ticket category is required");
+            throw ReservationException.CategoryIdCantBeNull();
         }
         if (category.getPrice() == null || category.getPrice() <= 0) {
-            throw new Exception("Category price must be > 0");
+            throw ReservationException.CategoryPriceCantBeNullOrEmpty();
         }
 
         // Check if enough seats are available
         TicketCategory currentCategory = categoryDAO.getCategoryById(category.getCategoryId());
         if (currentCategory == null) {
-            throw new Exception("Category not found");
+            throw ReservationException.CategoryNameNotFound();
         }
         if (currentCategory.getAvailableSeats() < quantity) {
-            throw new Exception("Not enough seats available. Available: " + currentCategory.getAvailableSeats());
+            throw new ReservationException(currentCategory.getAvailableSeats());
         }
 
         int unitPrice = category.getPrice().intValue();
@@ -101,7 +101,7 @@ public class BookingService {
         // Update available seats
         boolean updated = categoryDAO.updateAvailableSeats(category.getCategoryId(), quantity);
         if (!updated) {
-            throw new Exception("Unable to book: insufficient seats");
+            throw ReservationException.SeatCantBeLessThanQuantity();
         }
 
         return createdBooking;
@@ -152,7 +152,7 @@ public class BookingService {
             boolean cancelled = bookingDAO.cancelBooking(bookingId, userId);
 
             if (!cancelled) {
-                throw new ReservationException("Failed to cancel booking");
+                throw ReservationException.FailedCancel();
             }
 
             // Restore the seats to the category
