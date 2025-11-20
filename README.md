@@ -92,9 +92,12 @@ private static final String PASSWORD = "xxxx";
 ```mvn javafx:run```
 
 # Améliorations possibles
-
-Authentification JWT
-
-- La carte sur les events 
-
+- La carte sur les events
 - Dashboard statistiques organisateur
+# Équipe & Crédits
+
+## Projet réalisé par :
+- Anes 
+- Emmanuel 
+- Mehrdad 
+- Lilian 

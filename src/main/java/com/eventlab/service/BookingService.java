@@ -12,14 +12,48 @@ import java.util.List;
 
 public class BookingService {
 
+    /**
+     * Data access object for bookings.
+     */
     private BookingDAO bookingDAO;
+
+    /**
+     * Data access object for ticket categories.
+     */
     private CategoryDAO categoryDAO;
 
+    /**
+     * Default constructor.
+     * <p>
+     * Initializes the service with concrete DAO implementations.
+     */
     public BookingService() {
         this.bookingDAO = new BookingDAO();
         this.categoryDAO = new CategoryDAO();
     }
 
+    /**
+     * Creates a new booking for a given user, event and ticket category.
+     * <p>
+     * This method:
+     * <ul>
+     *     <li>Validates all input parameters (participants, quantity, category, price)</li>
+     *     <li>Checks that the category exists and has enough available seats</li>
+     *     <li>Builds a {@link Booking} instance with status {@link Status#PENDING}</li>
+     *     <li>Calculates the total amount (quantity × unit price)</li>
+     *     <li>Persists the booking using {@link BookingDAO}</li>
+     *     <li>Decrements the available seats for the category via {@link CategoryDAO}</li>
+     * </ul>
+     *
+     * @param userId      ID of the user making the booking
+     * @param eventId     ID of the event being booked
+     * @param category    ticket category chosen by the user
+     * @param participants number of participants (logical count)
+     * @param quantity    number of tickets to book
+     * @return the newly created {@link Booking} including its generated ID
+     * @throws Exception if validation fails, category is missing/invalid,
+     *                   insufficient seats, or database operations fail
+     */
     public Booking createBooking(long userId,
                                  long eventId,
                                  TicketCategory category,
@@ -63,7 +97,7 @@ public class BookingService {
 
         // Create booking and update available seats
         Booking createdBooking = bookingDAO.createBooking(booking);
-        
+
         // Update available seats
         boolean updated = categoryDAO.updateAvailableSeats(category.getCategoryId(), quantity);
         if (!updated) {
@@ -73,40 +107,65 @@ public class BookingService {
         return createdBooking;
     }
 
+    /**
+     * Cancels a booking for a given user.
+     * <p>
+     * This method only updates the booking status and cancellation date
+     * and does not restore seats to the category.
+     *
+     * @param bookingId ID of the booking to cancel
+     * @param userId    ID of the user requesting the cancellation
+     * @return {@code true} if the booking was successfully cancelled; {@code false} otherwise
+     * @throws Exception if the underlying DAO operation fails
+     */
     public boolean cancelBooking(long bookingId, long userId) throws Exception {
         return bookingDAO.cancelBooking(bookingId, userId);
     }
 
     /**
-     * Cancels a booking and restores the seats to the category
-     * @param bookingId The ID of the booking to cancel
-     * @param userId The ID of the user cancelling the booking
-     * @param categoryId The category ID to restore seats to
-     * @param quantity The number of seats to restore
-     * @return true if cancellation was successful
-     * @throws ReservationException if cancellation fails
+     * Cancels a booking and restores the corresponding seats to the ticket category.
+     * <p>
+     * The method performs the following steps:
+     * <ol>
+     *     <li>Cancels the booking for the given user and booking ID</li>
+     *     <li>If the cancellation is successful, attempts to restore the seats
+     *         in the associated ticket category</li>
+     *     <li>If seat restoration fails after cancellation, a warning is logged
+     *         and a {@link ReservationException} is thrown to indicate an inconsistent state</li>
+     * </ol>
+     *
+     * @param bookingId  the ID of the booking to cancel
+     * @param userId     the ID of the user cancelling the booking
+     * @param categoryId the ID of the category to which seats should be restored
+     * @param quantity   the number of seats to restore
+     * @return {@code true} if both the booking cancellation and seat restoration succeeded
+     * @throws ReservationException if the booking cannot be cancelled or seats cannot be restored
+     * @throws Exception            if a lower-level error occurs in the DAO layer
      */
-    public boolean cancelBookingWithRefund(long bookingId, long userId, long categoryId, int quantity) 
+    public boolean cancelBookingWithRefund(long bookingId,
+                                           long userId,
+                                           long categoryId,
+                                           int quantity)
             throws ReservationException, Exception {
         try {
             // Cancel the booking
             boolean cancelled = bookingDAO.cancelBooking(bookingId, userId);
-            
+
             if (!cancelled) {
                 throw new ReservationException("Failed to cancel booking");
             }
-            
+
             // Restore the seats to the category
             boolean seatsRestored = categoryDAO.restoreAvailableSeats(categoryId, quantity);
-            
+
             if (!seatsRestored) {
                 // This is a problem - booking is cancelled but seats weren't restored
                 System.err.println("WARNING: Booking " + bookingId + " was cancelled but seats were not restored!");
                 throw new ReservationException("Booking cancelled but failed to restore seats. Please contact support.");
             }
-            
+
             return true;
-            
+
         } catch (ReservationException re) {
             throw re;
         } catch (Exception e) {
@@ -114,10 +173,28 @@ public class BookingService {
         }
     }
 
+    /**
+     * Retrieves all bookings belonging to a specific user.
+     *
+     * @param userId ID of the user whose bookings should be fetched
+     * @return a list of {@link Booking} entities for the given user,
+     *         ordered by booking date (most recent first)
+     * @throws Exception if the DAO layer fails to retrieve data
+     */
     public List<Booking> getBookingsByUser(long userId) throws Exception {
         return bookingDAO.findBookingsByUser(userId);
     }
 
+    /**
+     * Confirms an existing booking.
+     * <p>
+     * Typically called after a successful payment to move the booking
+     * from {@link Status#PENDING} to {@link Status#CONFIRMED}.
+     *
+     * @param bookingId ID of the booking to confirm
+     * @return {@code true} if the booking status was updated successfully; {@code false} otherwise
+     * @throws Exception if the DAO operation fails
+     */
     public boolean confirmBooking(long bookingId) throws Exception {
         return bookingDAO.confirmBooking(bookingId);
     }
