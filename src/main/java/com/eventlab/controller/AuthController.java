@@ -4,12 +4,11 @@ import com.eventlab.model.user.User;
 import com.eventlab.service.AuthService;
 import com.eventlab.exception.AuthenticationException;
 import com.eventlab.exception.ValidationException;
+import com.eventlab.util.NavigationHelper;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
-import javafx.scene.Scene;
-import javafx.fxml.FXMLLoader;
 
 import java.io.IOException;
 
@@ -152,18 +151,15 @@ public class AuthController {
     private void navigateToDashboard(User user) {
         try {
             Stage stage = (Stage) loginButton.getScene().getWindow();
-            FXMLLoader loader;
+            String fxmlPath;
 
             if (user.getRole().equals("CLIENT")) {
-                loader = new FXMLLoader(getClass().getResource("/fxml/client-dashboard.fxml"));
+                fxmlPath = "/fxml/client-dashboard.fxml";
             } else {
-                //waiting organizer dashboard
-                loader = new FXMLLoader(getClass().getResource("/fxml/organizer-dashboard.fxml"));
+                fxmlPath = "/fxml/organizer-dashboard.fxml";
             }
 
-            Scene scene = new Scene(loader.load());
-            stage.setScene(scene);
-            stage.setTitle("EventLab - " + user.getRole() + " Dashboard");
+            NavigationHelper.navigateTo(stage, fxmlPath, "EventLab - " + user.getRole() + " Dashboard");
 
         } catch (IOException e) {
             System.err.println("Failed to load dashboard: " + e.getMessage());
