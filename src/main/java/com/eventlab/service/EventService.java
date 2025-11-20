@@ -201,6 +201,25 @@ public class EventService {
     }
 
     /**
+     * Gets a category by ID
+     */
+    public TicketCategory getCategoryById(Long categoryId) throws ValidationException {
+        if (categoryId == null) {
+            throw new ValidationException("Category ID is required");
+        }
+
+        try {
+            TicketCategory category = categoryDAO.getCategoryById(categoryId);
+            if (category == null) {
+                throw new ValidationException("Category not found");
+            }
+            return category;
+        } catch (SQLException e) {
+            throw new ValidationException("Failed to retrieve category: " + e.getMessage());
+        }
+    }
+
+    /**
      * Searches events by keyword
      */
     public List<Event> searchEvents(String keyword) throws ValidationException {

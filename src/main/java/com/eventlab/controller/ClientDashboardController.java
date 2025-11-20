@@ -49,7 +49,7 @@ public class ClientDashboardController {
 
     @FXML
     private void handleMyReservations() {
-        showInfoMessage("My Reservations page - Coming soon!");
+        loadMyReservationsPage();
     }
 
     @FXML
@@ -88,6 +88,16 @@ public class ClientDashboardController {
         } catch (IOException e) {
             System.err.println("Failed to load browse events page: " + e.getMessage());
             showError("Failed to load browse events page");
+        }
+    }
+
+    private void loadMyReservationsPage() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/my-reservations.fxml"));
+            contentArea.setCenter(loader.load());
+        } catch (IOException e) {
+            System.err.println("Failed to load my reservations page: " + e.getMessage());
+            showError("Failed to load my reservations page");
         }
     }
 

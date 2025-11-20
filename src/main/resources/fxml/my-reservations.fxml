@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.eventlab.controller.MyReservationsController"
+      spacing="20"
+      styleClass="content-container">
+
+    <padding>
+        <Insets top="30" bottom="30" left="40" right="40"/>
+    </padding>
+
+    <!-- Header -->
+    <VBox spacing="10">
+        <Label text="My Reservations" styleClass="page-title">
+            <font>
+                <Font name="System Bold" size="28"/>
+            </font>
+        </Label>
+        <Label text="View and manage your event bookings" styleClass="page-subtitle">
+            <font>
+                <Font size="14"/>
+            </font>
+        </Label>
+        <Separator/>
+    </VBox>
+
+    <!-- Reservations Container -->
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
+                styleClass="scroll-pane">
+        <VBox fx:id="reservationsContainer" spacing="15">
+            <padding>
+                <Insets top="5" bottom="5" left="5" right="5"/>
+            </padding>
+        </VBox>
+    </ScrollPane>
+
+    <!-- Status Label -->
+    <Label fx:id="statusLabel" styleClass="status-label" wrapText="true"/>
+
+</VBox>

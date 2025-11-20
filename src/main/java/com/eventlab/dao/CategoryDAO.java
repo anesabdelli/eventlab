@@ -115,6 +115,27 @@ public class CategoryDAO {
         return null;
     }
 
+    /**
+     * Restores available seats for a category (increases by quantity)
+     * Used when cancelling a booking
+     * Ensures available_seats doesn't exceed total_seats
+     */
+    public boolean restoreAvailableSeats(Long categoryId, int quantity) throws SQLException {
+        String sql = "UPDATE CATEGORY_SEAT " +
+                "SET available_seats = LEAST(available_seats + ?, total_seats) " +
+                "WHERE category_id = ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, quantity);
+            stmt.setLong(2, categoryId);
+
+            int rows = stmt.executeUpdate();
+            return rows > 0;
+        }
+    }
+
     private TicketCategory extractCategoryFromResultSet(ResultSet rs) throws SQLException {
         TicketCategory category = new TicketCategory();
         category.setCategoryId(rs.getLong("category_id"));

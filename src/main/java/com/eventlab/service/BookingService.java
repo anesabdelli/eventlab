@@ -2,6 +2,7 @@ package com.eventlab.service;
 
 import com.eventlab.dao.BookingDAO;
 import com.eventlab.dao.CategoryDAO;
+import com.eventlab.exception.ReservationException;
 import com.eventlab.model.booking.Booking;
 import com.eventlab.model.booking.Status;
 import com.eventlab.model.category.TicketCategory;
@@ -74,6 +75,43 @@ public class BookingService {
 
     public boolean cancelBooking(long bookingId, long userId) throws Exception {
         return bookingDAO.cancelBooking(bookingId, userId);
+    }
+
+    /**
+     * Cancels a booking and restores the seats to the category
+     * @param bookingId The ID of the booking to cancel
+     * @param userId The ID of the user cancelling the booking
+     * @param categoryId The category ID to restore seats to
+     * @param quantity The number of seats to restore
+     * @return true if cancellation was successful
+     * @throws ReservationException if cancellation fails
+     */
+    public boolean cancelBookingWithRefund(long bookingId, long userId, long categoryId, int quantity) 
+            throws ReservationException, Exception {
+        try {
+            // Cancel the booking
+            boolean cancelled = bookingDAO.cancelBooking(bookingId, userId);
+            
+            if (!cancelled) {
+                throw new ReservationException("Failed to cancel booking");
+            }
+            
+            // Restore the seats to the category
+            boolean seatsRestored = categoryDAO.restoreAvailableSeats(categoryId, quantity);
+            
+            if (!seatsRestored) {
+                // This is a problem - booking is cancelled but seats weren't restored
+                System.err.println("WARNING: Booking " + bookingId + " was cancelled but seats were not restored!");
+                throw new ReservationException("Booking cancelled but failed to restore seats. Please contact support.");
+            }
+            
+            return true;
+            
+        } catch (ReservationException re) {
+            throw re;
+        } catch (Exception e) {
+            throw new ReservationException("Error cancelling booking: " + e.getMessage());
+        }
     }
 
     public List<Booking> getBookingsByUser(long userId) throws Exception {
