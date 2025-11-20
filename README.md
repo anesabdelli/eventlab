@@ -74,7 +74,7 @@ EventLab est une application Java permettant à des utilisateurs de :
 ### Cloner le projet
 
 ```
-git clone https://github.com/xxx/EventLab.git
+git clone https://gitlab.com/esiee-it6292646/eventlab.git
 ```
 ## Configurer la base de données
 
